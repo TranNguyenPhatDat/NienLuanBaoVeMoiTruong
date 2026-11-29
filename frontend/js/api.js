@@ -4,9 +4,8 @@
  */
 
 const IS_GITHUB_PAGES = window.location.hostname.endsWith('github.io');
-const BACKEND_ORIGIN = IS_GITHUB_PAGES
-  ? ''
-  : (window.ECO_BACKEND_ORIGIN || `http://${window.location.hostname || 'localhost'}:5000`);
+const BACKEND_ORIGIN = window.ECO_BACKEND_ORIGIN
+  || (IS_GITHUB_PAGES ? '' : `http://${window.location.hostname || 'localhost'}:5000`);
 const API_BASE_URL = `${BACKEND_ORIGIN}/api/v1`;
 window.API_CONFIG = window.API_CONFIG || { BASE_URL: API_BASE_URL };
 
@@ -95,7 +94,12 @@ class ApiService {
 
       const data = await res.json();
       if (!res.ok) {
-        throw new Error(data.message || 'Lỗi yêu cầu API');
+        const message = data.message || 'Lỗi yêu cầu API';
+        if (res.status === 403 && message === 'Token không hợp lệ hoặc đã hết hạn!') {
+          this.logout();
+          throw new Error('Phiên đăng nhập không hợp lệ hoặc đã hết hạn. Vui lòng đăng nhập lại bằng email và mật khẩu.');
+        }
+        throw new Error(message);
       }
       return data;
     } catch (err) {

@@ -208,11 +208,12 @@
           </div>
 
           <div>
-            <label for="loginPassword" class="block font-semibold text-slate-500 mb-1">Mật khẩu (không bắt buộc)</label>
+            <label for="loginPassword" class="block font-semibold text-slate-500 mb-1">Mật khẩu <span class="text-rose-500">*</span></label>
             <input
               type="password"
               id="loginPassword"
-              placeholder="Nhập mật khẩu nếu có"
+              required
+              placeholder="Nhập mật khẩu tài khoản"
               class="w-full py-2.5 px-3.5 rounded-xl border border-slate-200 bg-slate-50/40 focus:bg-white focus:ring-2 focus:ring-eco-600 focus:outline-none transition-all"
             >
           </div>
@@ -224,7 +225,7 @@
 
         <!-- Gợi ý điền nhanh Gmail -->
         <div class="quick-emails mt-5 pt-4 border-t border-slate-100">
-          <div class="text-[11px] font-semibold text-slate-400 mb-2">Chọn nhanh email mẫu:</div>
+          <div class="text-[11px] font-semibold text-slate-400 mb-2">Email mẫu (vẫn cần mật khẩu tài khoản):</div>
           <div class="flex flex-wrap gap-1.5 text-[11px]">
             <button type="button" onclick="fillQuickEmail('an.nguyen@gmail.com')" class="px-2.5 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-800 font-semibold border border-emerald-200 transition-colors">
               an.nguyen@gmail.com
@@ -297,7 +298,7 @@
   <script>
     const BACKEND_ORIGIN = window.ECO_BACKEND_ORIGIN
       || (window.location.hostname.endsWith('github.io')
-        ? 'https://lisa-implementing-briefs-ear.trycloudflare.com'
+        ? 'https://colors-wiki-integral-download.trycloudflare.com'
         : `${window.location.protocol === 'https:' ? 'https:' : 'http:'}//${window.location.hostname || 'localhost'}:5000`);
     const BACKEND_API = `${BACKEND_ORIGIN}/api/v1`;
 
@@ -305,27 +306,6 @@
       './images/logonienluan.jpg',
       `${BACKEND_ORIGIN}/images/logonienluan.jpg`
     ];
-
-    const KNOWN_ACCOUNTS = {
-      'an.nguyen@gmail.com': {
-        id: 1,
-        full_name: 'Nguyễn Văn An',
-        email: 'an.nguyen@gmail.com',
-        role: 'Người dân'
-      },
-      'tuan.canbo@dongthap.gov.vn': {
-        id: 2,
-        full_name: 'Phạm Minh Tuấn',
-        email: 'tuan.canbo@dongthap.gov.vn',
-        role: 'Cán bộ'
-      },
-      'hung.quanly@dongthap.gov.vn': {
-        id: 3,
-        full_name: 'Đặng Quốc Hùng',
-        email: 'hung.quanly@dongthap.gov.vn',
-        role: 'Quản lý'
-      }
-    };
 
     function handleLoginLogoError(img) {
       const idx = Number(img.dataset.fallbackIdx || 0) + 1;
@@ -370,39 +350,7 @@
       document.getElementById('loginEmail').focus();
     }
 
-    function buildUserFromEmail(email) {
-      const normalized = email.trim().toLowerCase();
-      if (KNOWN_ACCOUNTS[normalized]) {
-        return KNOWN_ACCOUNTS[normalized];
-      }
-
-      try {
-        const savedList = JSON.parse(localStorage.getItem('eco_registered_users') || '[]');
-        const found = savedList.find(u => (u.email || '').toLowerCase() === normalized);
-        if (found) return found;
-      } catch (_) {}
-
-      const localPart = normalized.split('@')[0] || 'nguoidung';
-      const prettyName = localPart
-        .replace(/[._-]+/g, ' ')
-        .replace(/\b\w/g, ch => ch.toUpperCase());
-
-      let inferredRole = 'Người dân';
-      if (normalized.includes('quanly') || normalized.includes('admin')) {
-        inferredRole = 'Quản lý';
-      } else if (normalized.includes('canbo') || normalized.includes('congan') || normalized.includes('gov.vn')) {
-        inferredRole = 'Cán bộ';
-      }
-
-      return {
-        id: Date.now(),
-        full_name: prettyName,
-        email: email.trim(),
-        role: inferredRole
-      };
-    }
-
-    function saveSessionAndRedirect(user, token = 'email-login-token') {
+    function saveSessionAndRedirect(user, token) {
       localStorage.setItem('eco_auth_token', token);
       localStorage.setItem('eco_auth_user', JSON.stringify(user));
 
@@ -424,29 +372,43 @@
       const email = document.getElementById('loginEmail').value.trim();
       const password = document.getElementById('loginPassword').value;
 
-      if (!email) {
-        showAlert('Vui lòng nhập Gmail / Email!', 'error');
+      if (!email || !password) {
+        showAlert('Vui lòng nhập email và mật khẩu!', 'error');
         return;
       }
 
-      if (password) {
-        try {
-          const res = await fetch(`${BACKEND_API}/auth/login`, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ email, password })
-          });
-          const rawText = await res.text();
-          const data = JSON.parse(rawText);
-          if (res.ok && data.user) {
-            saveSessionAndRedirect(data.user, data.token || 'backend-token');
-            return;
-          }
-        } catch (_) {}
+      let res;
+      try {
+        res = await fetch(`${BACKEND_API}/auth/login`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email, password })
+        });
+      } catch (error) {
+        console.error('Không kết nối được máy chủ đăng nhập.', error);
+        showAlert('Không kết nối được máy chủ. Hãy kiểm tra backend và URL tunnel đang hoạt động.', 'error');
+        return;
       }
 
-      const user = buildUserFromEmail(email);
-      saveSessionAndRedirect(user);
+      let data;
+      try {
+        data = await res.json();
+      } catch (error) {
+        console.error('Máy chủ đăng nhập trả về dữ liệu không hợp lệ.', error);
+        showAlert('Máy chủ đăng nhập trả về phản hồi không hợp lệ. Vui lòng thử lại.', 'error');
+        return;
+      }
+
+      if (!res.ok) {
+        showAlert(data.message || 'Email hoặc mật khẩu không đúng!', 'error');
+        return;
+      }
+      if (!data.token || !data.user) {
+        showAlert('Máy chủ không trả về phiên đăng nhập hợp lệ. Vui lòng thử lại.', 'error');
+        return;
+      }
+
+      saveSessionAndRedirect(data.user, data.token);
     }
 
     async function handleRegister(e) {
@@ -456,38 +418,36 @@
       const phone = document.getElementById('regPhone').value.trim();
       const password = document.getElementById('regPassword').value;
 
-      const newUser = {
-        id: Date.now(),
-        full_name,
-        email,
-        phone,
-        role: 'Người dân'
-      };
-
+      let res;
       try {
-        const res = await fetch(`${BACKEND_API}/auth/register`, {
+        res = await fetch(`${BACKEND_API}/auth/register`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ full_name, email, phone, password })
         });
-        const rawText = await res.text();
-        const data = JSON.parse(rawText);
-        if (res.ok && data.user) {
-          Object.assign(newUser, data.user);
-        }
-      } catch (_) {}
+      } catch (error) {
+        console.error('Không kết nối được máy chủ đăng ký.', error);
+        showAlert('Không kết nối được máy chủ. Hãy kiểm tra backend và URL tunnel đang hoạt động.', 'error');
+        return;
+      }
 
+      let data;
       try {
-        const savedList = JSON.parse(localStorage.getItem('eco_registered_users') || '[]');
-        const filtered = savedList.filter(u => (u.email || '').toLowerCase() !== email.toLowerCase());
-        filtered.unshift(newUser);
-        localStorage.setItem('eco_registered_users', JSON.stringify(filtered.slice(0, 30)));
-      } catch (_) {}
+        data = await res.json();
+      } catch (error) {
+        console.error('Máy chủ đăng ký trả về dữ liệu không hợp lệ.', error);
+        showAlert('Máy chủ đăng ký trả về phản hồi không hợp lệ. Vui lòng thử lại.', 'error');
+        return;
+      }
+      if (!res.ok) {
+        showAlert(data.message || 'Không thể đăng ký tài khoản.', 'error');
+        return;
+      }
 
       switchMode('login');
       document.getElementById('loginEmail').value = email;
       document.getElementById('loginPassword').value = '';
-      showAlert('Đăng ký thành công! Bạn có thể bấm "Đăng nhập ngay →" để vào hệ thống.', 'success');
+      showAlert(data.message || 'Đăng ký thành công! Hãy đăng nhập bằng mật khẩu vừa tạo.', 'success');
     }
   </script>
 </body>
