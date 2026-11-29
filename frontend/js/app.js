@@ -220,7 +220,42 @@ class EcoApp {
     if (document.getElementById('filterType')) document.getElementById('filterType').value = '';
     if (document.getElementById('filterSeverity')) document.getElementById('filterSeverity').value = '';
     if (document.getElementById('searchInput')) document.getElementById('searchInput').value = '';
+    if (document.getElementById('filterWard')) document.getElementById('filterWard').value = '';
+    if (window.mapController && typeof window.mapController.filterByWard === 'function') {
+      window.mapController.filterByWard('');
+    }
     this.applyFilters();
+  }
+
+  onWardFilterChanged(wardName, filteredReports) {
+    const previousReports = this.reports;
+    this.reports = Array.isArray(filteredReports) ? filteredReports : [];
+    this.renderReportsList();
+    this.reports = previousReports;
+
+    const badge = document.getElementById('reportsCountBadge');
+    if (badge) {
+      const count = Array.isArray(filteredReports) ? filteredReports.length : 0;
+      badge.textContent = wardName ? `${count} phản ánh (${wardName})` : `${count} phản ánh`;
+    }
+  }
+
+  async exportReportFile() {
+    try {
+      const ward = document.getElementById('filterWard')?.value || '';
+      const activeFilters = { ...this.filters, ...(ward ? { ward } : {}) };
+      const stamp = new Date().toISOString().slice(0, 10);
+      const filename = `bao-cao-moi-truong-cao-lanh-${stamp}.csv`;
+
+      if (window.apiService && typeof window.apiService.exportReportsCsv === 'function') {
+        await window.apiService.exportReportsCsv(activeFilters, filename);
+        this.showToast('Đã xuất file báo cáo CSV/Excel thành công!', 'success');
+      } else {
+        this.showToast('Chưa tìm thấy hàm xuất báo cáo trong apiService', 'warning');
+      }
+    } catch (err) {
+      this.showToast(err.message || 'Lỗi khi xuất báo cáo', 'error');
+    }
   }
 
   renderReportsList() {
@@ -582,6 +617,90 @@ class EcoApp {
     }
   }
 
+  // --- GÓI 1: GPS THỰC ĐỊA & CẢNH BÁO TRÙNG BÁN KÍNH 50M ---
+  calculateDistanceMeters(lat1, lng1, lat2, lng2) {
+    const R = 6371000;
+    const toRad = (deg) => (deg * Math.PI) / 180;
+    const dLat = toRad(lat2 - lat1);
+    const dLng = toRad(lng2 - lng1);
+    const a =
+      Math.sin(dLat / 2) ** 2 +
+      Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLng / 2) ** 2;
+    return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+  }
+
+  checkNearbyDuplicateReports(lat, lng, radiusMeters = 50) {
+    const alertBox = document.getElementById('gói1DuplicateAlert');
+    const msgEl = document.getElementById('gói1DuplicateMsg');
+    const btnEl = document.getElementById('gói1DuplicateViewBtn');
+    const latNum = parseFloat(lat);
+    const lngNum = parseFloat(lng);
+
+    if (!alertBox || !msgEl || !btnEl || Number.isNaN(latNum) || Number.isNaN(lngNum)) return;
+
+    let nearest = null;
+    (this.reports || []).forEach(r => {
+      if (r.status === 'Hoàn thành' || r.status === 'Từ chối') return;
+      const rLat = parseFloat(r.latitude);
+      const rLng = parseFloat(r.longitude);
+      if (Number.isNaN(rLat) || Number.isNaN(rLng)) return;
+      const dist = this.calculateDistanceMeters(latNum, lngNum, rLat, rLng);
+      if (dist <= radiusMeters && (!nearest || dist < nearest.dist)) {
+        nearest = { report: r, dist: Math.round(dist) };
+      }
+    });
+
+    if (!nearest) {
+      alertBox.classList.add('hidden');
+      return;
+    }
+
+    msgEl.textContent = `⚠️ Có phản ánh #${nearest.report.id} cách ~${nearest.dist}m (${nearest.report.status}): "${nearest.report.title}"`;
+    btnEl.onclick = () => {
+      this.closeCreateModal();
+      this.openReportDetail(nearest.report.id);
+    };
+    alertBox.classList.remove('hidden');
+  }
+
+  detectCurrentLocation() {
+    if (!navigator.geolocation) {
+      this.showToast('Trình duyệt hoặc thiết bị không hỗ trợ định vị GPS', 'warning');
+      return;
+    }
+
+    this.showToast('Đang lấy vị trí GPS hiện tại...', 'info');
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        const lat = Number(pos.coords.latitude.toFixed(6));
+        const lng = Number(pos.coords.longitude.toFixed(6));
+        const latInput = document.getElementById('createLatitude');
+        const lngInput = document.getElementById('createLongitude');
+        const dispEl = document.getElementById('pickerCoordsDisplay');
+
+        if (latInput) latInput.value = lat;
+        if (lngInput) lngInput.value = lng;
+        if (dispEl) dispEl.textContent = `${lat.toFixed(6)}, ${lng.toFixed(6)}`;
+
+        if (window.mapController && typeof window.mapController.initPickerMap === 'function') {
+          window.mapController.initPickerMap('pickerMap', [lat, lng], (nLat, nLng) => {
+            if (latInput) latInput.value = nLat;
+            if (lngInput) lngInput.value = nLng;
+            if (dispEl) dispEl.textContent = `${Number(nLat).toFixed(6)}, ${Number(nLng).toFixed(6)}`;
+            this.checkNearbyDuplicateReports(nLat, nLng, 50);
+          });
+        }
+
+        this.checkNearbyDuplicateReports(lat, lng, 50);
+        this.showToast('Đã lấy vị trí GPS thành công', 'success');
+      },
+      (err) => {
+        this.showToast(`Không thể lấy GPS: ${err.message || 'Vui lòng cấp quyền vị trí'}`, 'warning');
+      },
+      { enableHighAccuracy: true, timeout: 8000 }
+    );
+  }
+
   // --- MODAL GỬI PHẢN ÁNH MỚI (Bắt buộc đăng nhập thật) ---
   openCreateModal() {
     if (!this.currentUser || !window.apiService.getToken()) {
@@ -597,10 +716,16 @@ class EcoApp {
     window.mapController.initPickerMap('pickerMap', defaultCoords, (lat, lng) => {
       document.getElementById('createLatitude').value = lat;
       document.getElementById('createLongitude').value = lng;
+      const dispEl = document.getElementById('pickerCoordsDisplay');
+      if (dispEl) dispEl.textContent = `${Number(lat).toFixed(6)}, ${Number(lng).toFixed(6)}`;
+      this.checkNearbyDuplicateReports(lat, lng, 50);
     });
 
     document.getElementById('createLatitude').value = defaultCoords[0].toFixed(6);
     document.getElementById('createLongitude').value = defaultCoords[1].toFixed(6);
+    const dispEl = document.getElementById('pickerCoordsDisplay');
+    if (dispEl) dispEl.textContent = `${defaultCoords[0].toFixed(6)}, ${defaultCoords[1].toFixed(6)}`;
+    this.checkNearbyDuplicateReports(defaultCoords[0], defaultCoords[1], 50);
   }
 
   closeCreateModal() {

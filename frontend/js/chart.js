@@ -1,12 +1,13 @@
 /**
- * Bộ điều khiển Biểu đồ Thống kê (chart.js)
- * Trực quan hóa dữ liệu môi trường đô thị từ SQL Server
+- Bộ điều khiển Biểu đồ Thống kê (chart.js)
+- Trực quan hóa dữ liệu môi trường đô thị từ SQL Server
  */
 
 class ChartController {
   constructor() {
     this.typeChart = null;
     this.statusChart = null;
+    this.severityChart = null;
   }
 
   renderDashboardCharts(stats) {
@@ -14,6 +15,7 @@ class ChartController {
 
     this.renderTypeChart(stats.byType || []);
     this.renderStatusChart(stats);
+    this.renderSeverityChart(stats.bySeverity || []);
   }
 
   renderTypeChart(byType) {
@@ -139,6 +141,52 @@ class ChartController {
         }
       }
     });
+  }
+
+  renderSeverityChart(bySeverity = []) {
+    const canvas = document.getElementById('chartSeverityLevel');
+    if (!canvas || !Array.isArray(bySeverity) || bySeverity.length === 0) return;
+
+    const labels = bySeverity.map(s => s.severity_level || s.level || 'Khác');
+    const values = bySeverity.map(s => Number(s.count) || 0);
+
+    if (this.severityChart) {
+      this.severityChart.destroy();
+    }
+
+    const ctx = canvas.getContext('2d');
+    this.severityChart = new Chart(ctx, {
+      type: 'bar',
+      data: {
+        labels,
+        datasets: [{
+          label: 'Số vụ theo mức độ',
+          data: values,
+          backgroundColor: ['#16a34a', '#d97706', '#ea580c', '#dc2626'],
+          borderRadius: 8
+        }]
+      },
+      options: {
+        indexAxis: 'y',
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: { legend: { display: false } },
+        scales: {
+          x: { beginAtZero: true, ticks: { precision: 0 } }
+        }
+      }
+    });
+  }
+
+  exportChartSnapshot(chartKey = 'type') {
+    const map = {
+      type: this.typeChart,
+      status: this.statusChart,
+      severity: this.severityChart
+    };
+    const chart = map[chartKey];
+    if (!chart || typeof chart.toBase64Image !== 'function') return null;
+    return chart.toBase64Image('image/png', 1);
   }
 }
 

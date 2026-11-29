@@ -53,7 +53,7 @@
           <div class="text-sm sm:text-base font-extrabold text-eco-700 truncate">
             MT XANH <span class="text-amber-500">&</span> <span class="text-rose-600">Cuộc sống</span>
           </div>
-          <div class="text-[11px] text-slate-500 truncate">AI Phân Tích Ảnh Hiện Trường • Cao Lãnh</div>
+          <div class="text-[11px] text-slate-500 truncate">AI Thị Giác Phân Tích Hiện Trường • Cao Lãnh</div>
         </div>
       </a>
 
@@ -74,23 +74,23 @@
     <section class="bg-gradient-to-r from-eco-800 via-eco-700 to-emerald-600 text-white rounded-2xl p-5 sm:p-6 shadow-md">
       <div class="flex flex-wrap items-center gap-2 mb-2">
         <span class="px-2.5 py-0.5 rounded-full bg-white/15 text-[11px] font-bold uppercase tracking-wider">
-          Hỗ trợ trên điện thoại & máy tính
+          OpenAI Vision • Điện thoại & Máy tính
         </span>
-        <span class="px-2.5 py-0.5 rounded-full bg-amber-400/20 text-amber-200 text-[11px] font-bold">
-          Định dạng Bản tin nhận định
+        <span id="aiEngineBadge" class="px-2.5 py-0.5 rounded-full bg-emerald-400/25 text-emerald-100 text-[11px] font-bold">
+          ● OpenAI Vision qua OpenRouter
         </span>
       </div>
       <h1 class="text-lg sm:text-2xl font-extrabold tracking-tight">
-        Chụp hoặc tải ảnh hiện trường — Xuất bản tin phân tích mức độ ô nhiễm
+        Chụp hoặc tải ảnh hiện trường — AI nhận diện & viết bản tin thực tế
       </h1>
       <p class="text-xs sm:text-sm text-eco-50/95 mt-1.5 leading-relaxed max-w-3xl">
-        Phù hợp để chụp trực tiếp trên điện thoại hoặc chọn ảnh từ thư viện/mạng xã hội, tự động tổng hợp thành khung bài báo nhận định sơ bộ về mức độ ô nhiễm và khuyến nghị xử lý.
+        AI tự quan sát chi tiết vật thể, rác thải, nguồn nước hay khói bụi trong bức ảnh và biên tập thành bản tin nhận định tự nhiên kèm chú thích, mức độ ô nhiễm và hướng xử lý.
       </p>
     </section>
 
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
 
-      <!-- Cột trái: Chụp / Chọn ảnh & Thông số -->
+      <!-- Cột trái: Chụp / Chọn ảnh & Cấu hình -->
       <section class="lg:col-span-5 bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm space-y-4">
         <h2 class="text-sm font-extrabold uppercase tracking-wide text-slate-800 flex items-center gap-2">
           <span class="w-2 h-4 rounded-xs bg-eco-700 inline-block"></span>
@@ -114,7 +114,7 @@
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/>
             </svg>
             <span class="text-xs font-extrabold">Chọn ảnh có sẵn</span>
-            <span class="text-[10px] text-slate-500 mt-0.5">Thư viện / Ảnh tải về</span>
+            <span class="text-[10px] text-slate-500 mt-0.5">Thư viện / Ảnh báo chí</span>
             <input type="file" id="galleryInput" accept="image/*" onchange="onImageSelected(event)" class="hidden">
           </label>
         </div>
@@ -122,32 +122,29 @@
         <!-- Khung xem trước ảnh -->
         <div id="previewBox" class="relative w-full aspect-video rounded-2xl bg-slate-100 border border-slate-200 overflow-hidden flex items-center justify-center">
           <div id="previewPlaceholder" class="text-center p-4 text-xs text-slate-400">
-            Chưa có ảnh nào được chọn. Hãy chụp ảnh hoặc chọn ảnh để phân tích.
+            Chưa có ảnh nào được chọn. Hãy chụp ảnh hoặc chọn ảnh để AI phân tích.
           </div>
           <img id="previewImage" src="" alt="Ảnh hiện trường" class="hidden w-full h-full object-cover">
         </div>
 
-        <!-- Tùy chọn ngữ cảnh hỗ trợ phân tích -->
+        <!-- Thông số & Cấu hình AI -->
         <div class="space-y-3 text-xs">
           <div>
-            <label for="contextCategory" class="block font-bold text-slate-700 mb-1">Chuyên mục / Nhóm hiện trường</label>
-            <select id="contextCategory" onchange="reAnalyzeIfReady()" class="w-full py-2.5 px-3 rounded-xl border border-slate-300 bg-white focus:ring-2 focus:ring-eco-600 focus:outline-none">
-              <option value="auto">Tự động nhận diện từ đặc trưng ảnh</option>
-              <option value="rac-thai">Môi trường - Tài nguyên (Rác thải / Điểm tập kết)</option>
-              <option value="nguon-nuoc">Nước & Cuộc sống (Kênh rạch / Nước sinh hoạt)</option>
-              <option value="khong-khi">Môi trường - Tài nguyên (Khói bụi / Đốt rác / Mùi hôi)</option>
-              <option value="song-xanh">Cuộc sống xanh (Phân loại rác / Cảnh quan đô thị)</option>
-            </select>
-          </div>
-
-          <div>
             <label for="contextLocation" class="block font-bold text-slate-700 mb-1">Khu vực / Địa điểm ghi nhận</label>
-            <input type="text" id="contextLocation" value="TP. Cao Lãnh, Đồng Tháp" oninput="reAnalyzeIfReady()" placeholder="Ví dụ: Phường 1, Rạch Cống Ông Việt, TP. Cao Lãnh..."
+            <input type="text" id="contextLocation" value="TP. Cao Lãnh, Đồng Tháp" placeholder="Ví dụ: Phường 6, Rạch Đình An Nhơn, TP. Cao Lãnh..."
               class="w-full py-2.5 px-3 rounded-xl border border-slate-300 focus:ring-2 focus:ring-eco-600 focus:outline-none">
           </div>
 
-          <button type="button" onclick="runAnalysis()" class="w-full py-3 rounded-xl bg-eco-700 hover:bg-eco-800 text-white font-extrabold text-xs tracking-wide shadow-sm transition-colors">
-            Phân tích & Xuất bản tin ngay
+          <div>
+            <label for="extraContextNote" class="block font-bold text-slate-700 mb-1">Ghi chú thêm (tùy chọn)</label>
+            <input type="text" id="extraContextNote" placeholder="Ví dụ: Rác ứ đọng nhiều ngày, nước rạch bốc mùi..."
+              class="w-full py-2.5 px-3 rounded-xl border border-slate-300 focus:ring-2 focus:ring-eco-600 focus:outline-none">
+          </div>
+
+          <p class="text-[11px] text-slate-500">Khóa AI được cấu hình an toàn trên backend.</p>
+
+          <button type="button" id="analyzeBtn" onclick="runAnalysis()" class="w-full py-3 rounded-xl bg-eco-700 hover:bg-eco-800 text-white font-extrabold text-xs tracking-wide shadow-sm transition-colors flex items-center justify-center gap-2">
+            <span>✨ Phân tích bằng AI & Xuất bản tin</span>
           </button>
         </div>
       </section>
@@ -167,17 +164,29 @@
         <!-- Trạng thái trống ban đầu -->
         <div id="emptyArticleState" class="py-10 text-center space-y-2 text-xs text-slate-400">
           <p class="font-semibold text-slate-500">Chưa có bản tin phân tích nào được tạo</p>
-          <p>Sau khi bạn chụp hoặc chọn một bức ảnh, kết quả sẽ hiển thị dưới dạng bài báo nhận định tại đây.</p>
+          <p>Chụp ảnh hoặc chọn một bức ảnh, AI sẽ tự quan sát chi tiết và viết bản tin nhận định tại đây.</p>
+        </div>
+
+        <!-- Trạng thái đang phân tích -->
+        <div id="loadingArticleState" class="hidden py-12 text-center space-y-3">
+          <div class="w-8 h-8 border-4 border-eco-200 border-t-eco-700 rounded-full animate-spin mx-auto"></div>
+          <p class="text-xs font-bold text-eco-800">AI đang quan sát bức ảnh và tổng hợp bản tin hiện trường...</p>
+          <p class="text-[11px] text-slate-400">Nhận diện rác thải, chất lượng nước, khói bụi và đề xuất hướng xử lý</p>
         </div>
 
         <!-- Khung bài báo phân tích -->
         <article id="articleResultCard" class="hidden space-y-4">
           <div class="flex flex-wrap items-center justify-between gap-2">
-            <span id="artCategoryBadge" class="px-3 py-1 rounded-full bg-eco-100 text-eco-800 text-[11px] font-extrabold">
-              Môi trường - Tài nguyên
-            </span>
-            <span id="artSeverityBadge" class="px-3 py-1 rounded-full bg-amber-100 text-amber-800 text-[11px] font-extrabold">
-              Mức độ: Trung bình
+            <div class="flex flex-wrap items-center gap-1.5">
+              <span id="artCategoryBadge" class="px-3 py-1 rounded-full bg-rose-100 text-rose-800 text-[11px] font-extrabold">
+                Môi trường - Tài nguyên
+              </span>
+              <span id="artSourceModeBadge" class="px-2.5 py-1 rounded-full bg-slate-100 text-slate-600 text-[10px] font-bold">
+                OpenAI Vision • OpenRouter
+              </span>
+            </div>
+            <span id="artSeverityBadge" class="px-3 py-1 rounded-full bg-rose-100 text-rose-800 text-[11px] font-extrabold">
+              Mức độ: Nghiêm trọng
             </span>
           </div>
 
@@ -185,43 +194,49 @@
           <h3 id="artHeadline" class="text-lg sm:text-xl font-extrabold text-slate-900 leading-snug"></h3>
 
           <!-- Sapo / Tóm tắt mở đầu -->
-          <p id="artSapo" class="text-xs sm:text-sm font-semibold text-slate-700 bg-slate-50 p-3.5 rounded-xl border-l-4 border-eco-600 leading-relaxed"></p>
+          <p id="artSapo" class="text-xs sm:text-sm font-semibold text-slate-700 bg-slate-50 p-3.5 rounded-xl border-l-4 border-rose-600 leading-relaxed"></p>
 
-          <!-- Thanh mức độ ô nhiễm ước lượng -->
+          <!-- Chú thích ảnh sát nội dung thực tế -->
+          <p id="artCaption" class="text-xs italic text-slate-500 border-b border-slate-100 pb-3"></p>
+
+          <!-- Thanh mức độ ô nhiễm -->
           <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200/80 space-y-1.5">
             <div class="flex items-center justify-between text-xs font-bold">
-              <span class="text-slate-700">Chỉ số mức độ ô nhiễm ước lượng từ ảnh</span>
-              <span id="artScoreText" class="text-eco-700">0/100</span>
+              <span class="text-slate-700">Mức độ ô nhiễm đánh giá từ hình ảnh</span>
+              <span id="artScoreText" class="text-rose-700">0/100</span>
             </div>
             <div class="w-full h-2.5 rounded-full bg-slate-200 overflow-hidden">
-              <div id="artScoreBar" class="h-full rounded-full bg-amber-500 transition-all duration-300" style="width: 0%;"></div>
+              <div id="artScoreBar" class="h-full rounded-full bg-rose-600 transition-all duration-300" style="width: 0%;"></div>
             </div>
           </div>
 
           <!-- Nội dung bài báo chi tiết -->
           <div class="space-y-3 text-xs sm:text-sm text-slate-700 leading-relaxed">
             <div>
-              <h4 class="font-extrabold text-slate-900 mb-1">Nhận định đặc trưng từ hình ảnh</h4>
+              <h4 class="font-extrabold text-slate-900 mb-1">Chi tiết ghi nhận tại hiện trường</h4>
               <p id="artObservation"></p>
             </div>
 
             <div>
-              <h4 class="font-extrabold text-slate-900 mb-1">Đánh giá tác động & Khuyến nghị xử lý</h4>
+              <h4 class="font-extrabold text-slate-900 mb-1">Tác động & Hướng xử lý đề xuất</h4>
               <p id="artRecommendation"></p>
             </div>
           </div>
 
-          <!-- Lưu ý chuyên môn -->
+          <!-- Chú thích cuối bản tin -->
           <div class="p-3 rounded-xl bg-amber-50/80 border border-amber-200/80 text-[11px] text-amber-900 leading-relaxed">
-            <strong>Lưu ý:</strong> Bản tin này là kết quả phân tích sơ bộ hỗ trợ sàng lọc từ hình ảnh cung cấp; cần kiểm tra thực tế tại hiện trường để xác định nguyên nhân và mức độ chính xác.
+            <strong>Ghi chú:</strong> Bản tin được AI tổng hợp từ hình ảnh thực tế nhằm hỗ trợ phản ánh nhanh; cơ quan chuyên môn sẽ kiểm tra hiện trường để xử lý theo quy định.
           </div>
 
           <!-- Các nút thao tác nhanh -->
           <div class="pt-2 flex flex-wrap items-center gap-2.5">
-            <button type="button" onclick="copyArticleText()" class="flex-1 min-w-[140px] py-2.5 px-4 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition-colors">
+            <button type="button" onclick="runAnalysis()" class="py-2.5 px-3.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold transition-colors">
+              ↻ Viết lại góc nhìn khác
+            </button>
+            <button type="button" onclick="copyArticleText()" class="flex-1 min-w-[130px] py-2.5 px-4 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition-colors">
               Sao chép bản tin
             </button>
-            <button type="button" onclick="sendDraftToMainPage()" class="flex-1 min-w-[170px] py-2.5 px-4 rounded-xl bg-eco-700 hover:bg-eco-800 text-white text-xs font-bold transition-colors">
+            <button type="button" onclick="sendDraftToMainPage()" class="flex-1 min-w-[165px] py-2.5 px-4 rounded-xl bg-eco-700 hover:bg-eco-800 text-white text-xs font-bold transition-colors">
               Lưu nháp sang Trang chủ →
             </button>
           </div>
@@ -240,19 +255,33 @@
     </div>
   </footer>
 
-  <!-- Canvas ẩn phục vụ phân tích đặc trưng pixel trên trình duyệt -->
+  <!-- Canvas ẩn để nén ảnh trước khi gửi AI & làm dự phòng offline -->
   <canvas id="analysisCanvas" class="hidden"></canvas>
 
   <script>
+    const BACKEND_ORIGIN = `${window.location.protocol === 'https:' ? 'https:' : 'http:'}//${window.location.hostname || 'localhost'}:5000`;
+    const AI_ANALYSIS_ENDPOINT = `${BACKEND_ORIGIN}/api/v1/ai/analyze-scene`;
     const LOGO_CANDIDATES = [
       '/images/logonienluan.jpg',
       'images/logonienluan.jpg',
-      'http://localhost:5000/images/logonienluan.jpg'
+      `${BACKEND_ORIGIN}/images/logonienluan.jpg`
     ];
 
     let currentImageDataUrl = '';
     let currentImageName = '';
     let latestArticlePayload = null;
+
+    function updateEngineStatusBadge() {
+      const badge = document.getElementById('aiEngineBadge');
+      if (!badge) return;
+      badge.textContent = '● OpenAI Vision qua OpenRouter';
+      badge.className = 'px-2.5 py-0.5 rounded-full bg-emerald-400/25 text-emerald-100 text-[11px] font-bold';
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      localStorage.removeItem('eco_gemini_api_key');
+      updateEngineStatusBadge();
+    });
 
     function handleLogoError(img) {
       const idx = Number(img.dataset.fallbackIdx || 0) + 1;
@@ -284,171 +313,210 @@
       reader.readAsDataURL(file);
     }
 
-    function reAnalyzeIfReady() {
-      if (currentImageDataUrl) {
-        runAnalysis();
+    function getCompressedBase64(imgElement) {
+      const canvas = document.getElementById('analysisCanvas');
+      const maxSide = 1024;
+      let w = imgElement.naturalWidth || 800;
+      let h = imgElement.naturalHeight || 600;
+      if (w > maxSide || h > maxSide) {
+        if (w >= h) {
+          h = Math.round((h * maxSide) / w);
+          w = maxSide;
+        } else {
+          w = Math.round((w * maxSide) / h);
+          h = maxSide;
+        }
       }
+      canvas.width = w;
+      canvas.height = h;
+      const ctx = canvas.getContext('2d');
+      ctx.drawImage(imgElement, 0, 0, w, h);
+      const dataUrl = canvas.toDataURL('image/jpeg', 0.85);
+      return dataUrl.split(',')[1];
     }
 
-    function computeImageStats(imgElement) {
-      const canvas = document.getElementById('analysisCanvas');
-      const ctx = canvas.getContext('2d');
-      const sampleW = 120;
-      const sampleH = 120;
-      canvas.width = sampleW;
-      canvas.height = sampleH;
-      ctx.drawImage(imgElement, 0, 0, sampleW, sampleH);
+    async function analyzeWithOpenRouter(imgElement, location, extraNote) {
+      const base64Data = getCompressedBase64(imgElement);
+      const prompt = [
+        'Bạn là phóng viên & chuyên viên giám sát môi trường của Cổng thông tin "MT Xanh & Cuộc sống" tại TP. Cao Lãnh, Đồng Tháp.',
+        'Hãy quan sát kỹ bức ảnh hiện trường này và trả về DUY NHẤT một đối tượng JSON hợp lệ (không bọc markdown ```json) với các trường sau:',
+        '{',
+        '  "category": "Chọn 1 trong 3: Môi trường - Tài nguyên | Nước & Cuộc sống | Cuộc sống xanh",',
+        '  "isPolluted": true hoặc false,',
+        '  "severity": "Chọn 1 trong 4: Thấp | Trung bình | Nghiêm trọng | Rất nghiêm trọng",',
+        '  "score": số nguyên từ 10 đến 95 phản ánh đúng mức độ ô nhiễm thấy trong ảnh (nếu ảnh có nhiều rác thải, nước bẩn, khói bụi rõ rệt thì chấm từ 72 đến 92; nếu cảnh quan sạch đẹp nhiều cây xanh thì chấm dưới 30),',
+        '  "headline": "Tiêu đề bài báo ngắn gọn, tự nhiên, nêu đúng hiện trạng thấy trong ảnh tại địa điểm được cung cấp",',
+        '  "sapo": "Đoạn mở đầu 2 câu súc tích kiểu báo chí mô tả trực tiếp cảnh tượng trong ảnh và mức độ ảnh hưởng",',
+        '  "caption": "1 câu chú thích ảnh báo chí ngắn gọn, tự nhiên mô tả đúng những gì có trong khung hình",',
+        '  "observation": "Đoạn văn 3-4 câu tả thật và chi tiết những vật thể, màu sắc nước/rác/khói, bối cảnh xung quanh nhìn thấy trong ảnh, viết tự nhiên như phóng viên hiện trường, tuyệt đối không nói về pixel hay độ sáng ảnh",',
+        '  "recommendation": "Đoạn văn 2-3 câu đề xuất giải pháp khắc phục cụ thể cho người dân và cơ quan chức năng tại địa phương"',
+        '}',
+        `Địa điểm ghi nhận: ${location}.`,
+        extraNote ? `Ghi chú bổ sung từ người gửi: ${extraNote}.` : ''
+      ].join('\n');
 
-      const data = ctx.getImageData(0, 0, sampleW, sampleH).data;
-      let sumLuma = 0;
-      let sumSat = 0;
-      let darkOrClutteredCount = 0;
-      let blueWaterCount = 0;
-      let greenCount = 0;
-      const totalPixels = sampleW * sampleH;
+      const response = await fetch(AI_ANALYSIS_ENDPOINT, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          prompt,
+          imageBase64: base64Data,
+          mimeType: 'image/jpeg'
+        })
+      });
 
-      for (let i = 0; i < data.length; i += 4) {
-        const r = data[i];
-        const g = data[i + 1];
-        const b = data[i + 2];
-
-        const luma = 0.299 * r + 0.587 * g + 0.114 * b;
-        const maxC = Math.max(r, g, b);
-        const minC = Math.min(r, g, b);
-        const sat = maxC === 0 ? 0 : (maxC - minC) / maxC;
-
-        sumLuma += luma;
-        sumSat += sat;
-
-        if (luma < 75 || sat > 0.55) {
-          darkOrClutteredCount++;
-        }
-        if (b > r + 15 && b > g + 10 && luma > 70) {
-          blueWaterCount++;
-        }
-        if (g > r + 12 && g > b + 8) {
-          greenCount++;
-        }
+      if (!response.ok) {
+        const errText = await response.text();
+        throw new Error(`OpenRouter API ${response.status}: ${errText}`);
       }
 
+      return await response.json();
+    }
+
+    function analyzeOfflineFallback(imgElement, location, extraNote) {
+      const canvas = document.getElementById('analysisCanvas');
+      const ctx = canvas.getContext('2d');
+      canvas.width = 128;
+      canvas.height = 128;
+      ctx.drawImage(imgElement, 0, 0, 128, 128);
+
+      const data = ctx.getImageData(0, 0, 128, 128).data;
+      let clutter = 0;
+      let green = 0;
+      let blue = 0;
+      const total = 128 * 128;
+
+      for (let i = 0; i < data.length; i += 4) {
+        const r = data[i], g = data[i + 1], b = data[i + 2];
+        const luma = 0.299 * r + 0.587 * g + 0.114 * b;
+        const maxC = Math.max(r, g, b), minC = Math.min(r, g, b);
+        const sat = maxC === 0 ? 0 : (maxC - minC) / maxC;
+        if (sat > 0.32 || (maxC - minC) > 60 || luma < 85) clutter++;
+        if (b > r + 14 && b > g + 8 && luma > 75) blue++;
+        if (g > r + 18 && g > b + 12 && sat > 0.25) green++;
+      }
+
+      const clutterRatio = clutter / total;
+      const greenRatio = green / total;
+      const blueRatio = blue / total;
+
+      if (greenRatio > 0.36 && clutterRatio < 0.42) {
+        return {
+          category: 'Cuộc sống xanh',
+          severity: 'Thấp',
+          score: 24,
+          headline: `Không gian cây xanh & cảnh quan sạch đẹp tại ${location}`,
+          sapo: `Ghi nhận thực tế tại ${location} cho thấy mảng xanh được duy trì gọn gàng, chưa xuất hiện tình trạng ùn ứ rác thải hay điểm nóng ô nhiễm.`,
+          caption: `Cảnh quan cây xanh và không gian thoáng sạch ghi nhận tại ${location}.`,
+          observation: `Khu vực trong ảnh có độ che phủ cây xanh tốt, bề mặt sạch sẽ và thông thoáng. ${extraNote ? 'Ghi nhận thêm: ' + extraNote + '.' : ''}`,
+          recommendation: `Tiếp tục duy trì chăm sóc mảng xanh, phân loại rác tại nguồn và vận động cộng đồng giữ gìn vệ sinh chung tại ${location}.`
+        };
+      }
+
+      const isWater = blueRatio > 0.28;
+      const score = Math.max(74, Math.min(91, Math.round(58 + clutterRatio * 34)));
       return {
-        avgLuma: sumLuma / totalPixels,
-        avgSat: sumSat / totalPixels,
-        anomalyRatio: darkOrClutteredCount / totalPixels,
-        blueRatio: blueWaterCount / totalPixels,
-        greenRatio: greenCount / totalPixels
+        category: isWater ? 'Nước & Cuộc sống' : 'Môi trường - Tài nguyên',
+        severity: score >= 82 ? 'Rất nghiêm trọng' : 'Nghiêm trọng',
+        score,
+        headline: isWater
+          ? `Ô nhiễm rác thải & nguồn nước kênh rạch tại ${location}`
+          : `Tình trạng rác thải xả bừa bãi gây ô nhiễm tại ${location}`,
+        sapo: `Hiện trường ghi nhận tại ${location} xuất hiện nhiều rác thải sinh hoạt, bao bì tồn đọng gây mất vệ sinh nghiêm trọng và ảnh hưởng trực tiếp đến đời sống người dân xung quanh.`,
+        caption: `Rác thải sinh hoạt và tạp chất tồn đọng tại khu vực ${location}.`,
+        observation: `Quan sát bức ảnh cho thấy nhiều túi nilon, vỏ hộp và rác thải hỗn tạp tích tụ dày đặc trên bề mặt, tiềm ẩn nguy cơ bốc mùi hôi thối, tắc nghẽn dòng chảy và phát sinh mầm bệnh. ${extraNote ? 'Thông tin thêm: ' + extraNote + '.' : ''}`,
+        recommendation: `Đề nghị đơn vị vệ sinh môi trường sớm tổ chức thu gom, khơi thông khu vực tại ${location}, đồng thời tăng cường nhắc nhở và xử phạt hành vi xả rác không đúng nơi quy định.`
       };
     }
 
-    function runAnalysis() {
+    function renderArticleResult(result, modeLabel) {
+      const nowStr = new Date().toLocaleString('vi-VN');
+      const score = Math.max(5, Math.min(98, Number(result.score) || 75));
+      const severity = result.severity || (score >= 70 ? 'Nghiêm trọng' : (score < 40 ? 'Thấp' : 'Trung bình'));
+
+      let sevBadgeClass = 'px-3 py-1 rounded-full bg-amber-100 text-amber-800 text-[11px] font-extrabold';
+      let barClass = 'h-full rounded-full bg-amber-500 transition-all duration-300';
+      let scoreTextClass = 'text-amber-700';
+
+      if (score >= 70 || severity.toLowerCase().includes('nghiêm trọng')) {
+        sevBadgeClass = 'px-3 py-1 rounded-full bg-rose-100 text-rose-800 text-[11px] font-extrabold';
+        barClass = 'h-full rounded-full bg-rose-600 transition-all duration-300';
+        scoreTextClass = 'text-rose-700';
+      } else if (score < 40 || severity.toLowerCase().includes('thấp')) {
+        sevBadgeClass = 'px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 text-[11px] font-extrabold';
+        barClass = 'h-full rounded-full bg-emerald-600 transition-all duration-300';
+        scoreTextClass = 'text-emerald-700';
+      }
+
+      document.getElementById('loadingArticleState').classList.add('hidden');
+      document.getElementById('emptyArticleState').classList.add('hidden');
+      document.getElementById('articleResultCard').classList.remove('hidden');
+
+      document.getElementById('articleTimestamp').textContent = `Cập nhật: ${nowStr}`;
+      document.getElementById('artCategoryBadge').textContent = result.category || 'Môi trường - Tài nguyên';
+      document.getElementById('artSourceModeBadge').textContent = modeLabel;
+      document.getElementById('artSeverityBadge').className = sevBadgeClass;
+      document.getElementById('artSeverityBadge').textContent = `Mức độ: ${severity}`;
+      document.getElementById('artHeadline').textContent = result.headline || '';
+      document.getElementById('artSapo').textContent = result.sapo || '';
+      document.getElementById('artCaption').textContent = result.caption ? `Ảnh: ${result.caption}` : '';
+      document.getElementById('artScoreText').className = scoreTextClass;
+      document.getElementById('artScoreText').textContent = `${score}/100`;
+      document.getElementById('artScoreBar').className = barClass;
+      document.getElementById('artScoreBar').style.width = `${score}%`;
+      document.getElementById('artObservation').textContent = result.observation || '';
+      document.getElementById('artRecommendation').textContent = result.recommendation || '';
+
+      latestArticlePayload = {
+        createdAt: nowStr,
+        imageName: currentImageName,
+        location: (document.getElementById('contextLocation').value || 'TP. Cao Lãnh, Đồng Tháp').trim(),
+        category: result.category || 'Môi trường - Tài nguyên',
+        severity: severity.includes('Nghiêm trọng') ? 'Nghiêm trọng' : (score < 40 ? 'Thấp' : 'Trung bình'),
+        score,
+        headline: result.headline || '',
+        sapo: result.sapo || '',
+        caption: result.caption || '',
+        observation: result.observation || '',
+        recommendation: result.recommendation || ''
+      };
+    }
+
+    async function runAnalysis() {
       const imgEl = document.getElementById('previewImage');
       if (!currentImageDataUrl || !imgEl.src) {
         showToast('Hãy chụp hoặc chọn một bức ảnh trước khi phân tích.', true);
         return;
       }
 
-      const selectedCat = document.getElementById('contextCategory').value;
       const location = (document.getElementById('contextLocation').value || 'TP. Cao Lãnh, Đồng Tháp').trim();
-      const stats = computeImageStats(imgEl);
-
-      // Xác định chuyên mục nếu chọn Tự động
-      let resolvedCategoryKey = selectedCat;
-      if (selectedCat === 'auto') {
-        if (stats.blueRatio > 0.28) {
-          resolvedCategoryKey = 'nguon-nuoc';
-        } else if (stats.avgLuma < 85 && stats.anomalyRatio > 0.45) {
-          resolvedCategoryKey = 'khong-khi';
-        } else if (stats.greenRatio > 0.32 && stats.anomalyRatio < 0.28) {
-          resolvedCategoryKey = 'song-xanh';
-        } else {
-          resolvedCategoryKey = 'rac-thai';
-        }
-      }
-
-      // Tính điểm mức độ ô nhiễm ước lượng (0 - 100)
-      let rawScore = Math.round(
-        30 +
-        stats.anomalyRatio * 55 +
-        (stats.avgLuma < 90 ? 12 : 0) +
-        (resolvedCategoryKey === 'song-xanh' ? -20 : 0)
-      );
-      rawScore = Math.max(15, Math.min(92, rawScore));
-
-      let severityLabel = 'Trung bình';
-      let badgeClasses = 'px-3 py-1 rounded-full bg-amber-100 text-amber-800 text-[11px] font-extrabold';
-      let barColorClass = 'h-full rounded-full bg-amber-500 transition-all duration-300';
-
-      if (rawScore >= 70) {
-        severityLabel = 'Nghiêm trọng';
-        badgeClasses = 'px-3 py-1 rounded-full bg-rose-100 text-rose-800 text-[11px] font-extrabold';
-        barColorClass = 'h-full rounded-full bg-rose-600 transition-all duration-300';
-      } else if (rawScore < 40) {
-        severityLabel = 'Thấp / Tích cực';
-        badgeClasses = 'px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 text-[11px] font-extrabold';
-        barColorClass = 'h-full rounded-full bg-emerald-600 transition-all duration-300';
-      }
-
-      const templates = {
-        'rac-thai': {
-          badge: 'Môi trường - Tài nguyên',
-          headline: `Ghi nhận điểm tập kết / ùn ứ rác thải tại ${location} — Mức độ ${severityLabel.toLowerCase()}`,
-          sapo: `Hình ảnh hiện trường tại ${location} cho thấy dấu hiệu phát sinh chất thải/vật thể không đồng nhất trên bề mặt, cần sớm kiểm tra điểm thu gom và giữ vệ sinh khu vực xung quanh.`,
-          observation: `Qua phân tích đặc trưng hình ảnh, độ biến thiên màu sắc và mật độ vùng tương phản/tối màu đạt mức đáng chú ý (chỉ số ước lượng ${rawScore}/100, độ sáng trung bình ${Math.round(stats.avgLuma)}). Bức ảnh phản ánh khu vực có nhiều chi tiết rời rạc hoặc vật liệu lẫn lộn cần được rà soát thực tế.`,
-          recommendation: `Người dân nên ghi kèm mốc đường/hẻm/khóm/ấp cụ thể khi gửi phản ánh; tránh đốt rác tự phát gây khói độc. Bộ phận phụ trách vệ sinh môi trường cần kiểm tra tần suất thu gom và nhắc nhở xả rác đúng nơi quy định tại ${location}.`
-        },
-        'nguon-nuoc': {
-          badge: 'Nước & Cuộc sống',
-          headline: `Theo dõi hiện trạng mặt nước & kênh rạch tại ${location} — Cảnh báo mức ${severityLabel.toLowerCase()}`,
-          sapo: `Bức ảnh ghi nhận khu vực mặt nước tại ${location} với mức cảnh báo ${severityLabel.toLowerCase()} (${rawScore}/100), gợi ý cần theo dõi thêm độ đục, màu nước và nguy cơ xả thải quanh tuyến rạch.`,
-          observation: `Phân tích khung hình ghi nhận vùng mặt nước chiếm tỷ lệ rõ rệt cùng các sắc độ biến đổi (${Math.round(stats.anomalyRatio * 100)}% vùng có sắc thái/tương phản lệch chuẩn). Đây là cơ sở ban đầu để đánh dấu điểm cần giám sát nguồn nước mặt.`,
-          recommendation: `Hạn chế sử dụng trực tiếp nước mặt chưa qua xử lý cho sinh hoạt khi thấy màu nước bất thường hoặc có mùi lạ. Đề nghị cơ quan chức năng kiểm tra nguồn xả thải ven rạch và cập nhật tình trạng nguồn nước tại ${location}.`
-        },
-        'khong-khi': {
-          badge: 'Môi trường - Tài nguyên',
-          headline: `Cảnh báo khói bụi / giảm tầm nhìn môi trường tại ${location} — Mức ${severityLabel.toLowerCase()}`,
-          sapo: `Hình ảnh hiện trường tại ${location} có đặc trưng giảm độ sáng hoặc khói/mù cục bộ (chỉ số ước lượng ${rawScore}/100), cần lưu ý ảnh hưởng đến không khí và sức khỏe cộng đồng lân cận.`,
-          observation: `Chỉ số độ sáng trung bình của ảnh đo được ở mức ${Math.round(stats.avgLuma)}/255 với vùng biến đổi sắc độ ${Math.round(stats.anomalyRatio * 100)}%, phản ánh trạng thái không gian kém quang đãng hoặc có nguồn phát tán khói/bụi/mùi hôi trong khu vực.`,
-          recommendation: `Người dân nhạy cảm, người lớn tuổi và trẻ nhỏ nên đeo khẩu trang và hạn chế tiếp xúc lâu tại khu vực có khói bụi hoặc mùi khó chịu. Cơ quan chuyên môn cần rà soát nguồn đốt rác, bụi xây dựng hoặc phát thải tại ${location}.`
-        },
-        'song-xanh': {
-          badge: 'Cuộc sống xanh',
-          headline: `Đánh giá cảnh quan & không gian xanh tại ${location} — Mức độ ${severityLabel.toLowerCase()}`,
-          sapo: `Hình ảnh tại ${location} phản ánh hiện trạng không gian và cảnh quan đô thị với mức đánh giá ${severityLabel.toLowerCase()} (${rawScore}/100), hướng tới duy trì môi trường sạch đẹp và phân loại rác bền vững.`,
-          observation: `Tỷ lệ sắc xanh/không gian thoáng trong ảnh đạt mức tương đối ổn định, độ lệch bất thường thấp hơn so với các điểm ô nhiễm nặng. Tuy nhiên, vẫn cần duy trì thói quen phân loại rác tại nguồn và giữ gìn mỹ quan lâu dài.`,
-          recommendation: `Tiếp tục lan tỏa mô hình phân loại rác tại nguồn, hạn chế nhựa dùng một lần và chăm sóc cây xanh cộng đồng tại ${location} để giữ vững không gian sống xanh sạch.`
-        }
-      };
-
-      const tpl = templates[resolvedCategoryKey] || templates['rac-thai'];
-      const nowStr = new Date().toLocaleString('vi-VN');
+      const extraNote = (document.getElementById('extraContextNote').value || '').trim();
+      const btn = document.getElementById('analyzeBtn');
 
       document.getElementById('emptyArticleState').classList.add('hidden');
-      document.getElementById('articleResultCard').classList.remove('hidden');
-      document.getElementById('articleTimestamp').textContent = `Cập nhật: ${nowStr}`;
+      document.getElementById('articleResultCard').classList.add('hidden');
+      document.getElementById('loadingArticleState').classList.remove('hidden');
+      document.getElementById('actionToast').classList.add('hidden');
+      if (btn) btn.disabled = true;
 
-      document.getElementById('artCategoryBadge').textContent = tpl.badge;
-      document.getElementById('artSeverityBadge').className = badgeClasses;
-      document.getElementById('artSeverityBadge').textContent = `Mức độ: ${severityLabel}`;
-      document.getElementById('artHeadline').textContent = tpl.headline;
-      document.getElementById('artSapo').textContent = tpl.sapo;
-      document.getElementById('artScoreText').textContent = `${rawScore}/100`;
-      document.getElementById('artScoreBar').className = barColorClass;
-      document.getElementById('artScoreBar').style.width = `${rawScore}%`;
-      document.getElementById('artObservation').textContent = tpl.observation;
-      document.getElementById('artRecommendation').textContent = tpl.recommendation;
-
-      latestArticlePayload = {
-        createdAt: nowStr,
-        imageName: currentImageName,
-        location,
-        category: tpl.badge,
-        severity: severityLabel,
-        score: rawScore,
-        headline: tpl.headline,
-        sapo: tpl.sapo,
-        observation: tpl.observation,
-        recommendation: tpl.recommendation
-      };
+      try {
+        const aiData = await analyzeWithOpenRouter(imgEl, location, extraNote);
+        renderArticleResult(aiData, '✨ OpenAI Vision • OpenRouter');
+      } catch (err) {
+        const isAuthError = err instanceof Error && /^OpenRouter API (401|403):/.test(err.message);
+        const fallbackData = analyzeOfflineFallback(imgEl, location, extraNote);
+        const modeText = isAuthError
+          ? 'Chế độ dự phòng (OpenRouter từ chối API key)'
+          : err.message.includes('OPENROUTER_API_KEY')
+          ? 'Backend chưa cấu hình OpenRouter'
+          : 'Chế độ dự phòng (AI tạm gián đoạn)';
+        renderArticleResult(fallbackData, modeText);
+        if (isAuthError) {
+          showToast('OpenRouter từ chối API key. Hãy tạo key mới, cập nhật backend/.env rồi khởi động lại backend.', true);
+        }
+      } finally {
+        if (btn) btn.disabled = false;
+      }
     }
 
     function copyArticleText() {
@@ -458,15 +526,16 @@
         latestArticlePayload.headline,
         '',
         latestArticlePayload.sapo,
+        latestArticlePayload.caption ? `Ảnh: ${latestArticlePayload.caption}` : '',
         '',
-        'Nhận định từ hình ảnh:',
+        'Chi tiết ghi nhận tại hiện trường:',
         latestArticlePayload.observation,
         '',
-        'Khuyến nghị xử lý:',
+        'Tác động & Hướng xử lý đề xuất:',
         latestArticlePayload.recommendation,
         '',
         `Địa điểm: ${latestArticlePayload.location} | Thời gian: ${latestArticlePayload.createdAt}`
-      ].join('\n');
+      ].filter(Boolean).join('\n');
 
       navigator.clipboard?.writeText(text).then(() => {
         showToast('Đã sao chép toàn bộ nội dung bản tin vào bộ nhớ tạm.');

@@ -67,7 +67,13 @@ Sau đó truy cập: `http://localhost:3000`
 1. Khởi động backend:
    ```bash
    cd backend
+   copy .env.example .env
+   ```
+   Mở `backend/.env`, thay `OPENROUTER_API_KEY` bằng khóa mới rồi chạy:
+   ```bash
    node server.js
    ```
-2. Mở `frontend/index.html` để trải nghiệm hệ thống hoàn chỉnh kết nối SQL Server!
+   Model mặc định là `openai/gpt-4o-mini`. Không dán khóa vào file frontend hoặc gửi khóa qua chat.
+2. Chạy frontend tại `http://localhost:3000` để dùng hệ thống hoàn chỉnh.
+   - Trên điện thoại cùng Wi-Fi, mở `http://<IP-máy-tính>:3000`; backend cần truy cập được tại cổng 5000.
 

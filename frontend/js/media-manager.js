@@ -37,8 +37,78 @@ const STORAGE_KEYS = {
   ADMIN_ARTICLES: 'mtxanh_admin_articles_v1'
 };
 
+const ENV_INCLUDE_KEYWORDS = [
+  // Địa bàn ưu tiên: Đồng Tháp & khu vực lân cận / trong nước
+  'đồng tháp', 'cao lãnh', 'sa đéc', 'hồng ngự', 'tam nông', 'tháp mười',
+  'lấp vò', 'lai vung', 'thanh bình', 'châu thành', 'tân hồng',
+  'đồng bằng sông cửu long', 'miền tây', 'việt nam', 'trong nước',
+
+  // Từ khóa ô nhiễm & bảo vệ môi trường
+  'ô nhiễm', 'môi trường', 'rác thải', 'rác sinh hoạt', 'bãi rác', 'xả rác',
+  'nước thải', 'kênh rạch', 'sông tiền', 'sông hậu', 'nguồn nước', 'nước sạch',
+  'khí thải', 'khói bụi', 'bụi mịn', 'pm2.5', 'chất lượng không khí', 'aqi',
+  'đốt rác', 'mùi hôi', 'tiếng ồn', 'chất thải nguy hại', 'phân loại rác',
+  'tái chế', 'sạt lở', 'xâm nhập mặn', 'biến đổi khí hậu', 'rừng tràm',
+  'bảo tồn', 'tài nguyên môi trường', 'tn&mt', 'xử phạt môi trường'
+];
+
+const ENV_EXCLUDE_KEYWORDS = [
+  'đại học tinh hoa', 'tuyển sinh', 'điểm chuẩn', 'bầu cử', 'quốc hội',
+  'thủ tướng', 'tổng bí thư', 'chủ tịch nước', 'ngoại giao', 'quốc tế',
+  'chiến sự', 'chứng khoán', 'tỷ giá', 'bóng đá', 'showbiz', 'giải trí',
+  'hoa hậu', 'thời trang', 'ngộ độc thực phẩm',
+  'kỷ luật', 'nguyên lãnh đạo', 'kiểm tra trung ương', 'ban bí thư',
+  'bổ nhiệm', 'khởi tố', 'bắt tạm giam', 'sơn la', 'hải dương'
+];
+
+function isRelevantEnvNews(article) {
+  const title = (article?.title || '').toLowerCase();
+  const summary = (article?.summary || article?.description || '').toLowerCase();
+  const content = `${title} ${summary}`;
+
+  const hasExcluded = ENV_EXCLUDE_KEYWORDS.some(kw => content.includes(kw));
+  if (hasExcluded) return false;
+
+  const envCoreWords = [
+    'ô nhiễm', 'rác thải', 'rác sinh hoạt', 'bãi rác', 'xả rác', 'phân loại rác',
+    'nước thải', 'khí thải', 'khói bụi', 'bụi mịn', 'kênh rạch', 'nguồn nước',
+    'tái chế', 'sạt lở', 'xâm nhập mặn', 'biến đổi khí hậu', 'rừng tràm',
+    'chất lượng không khí', 'mùi hôi', 'tiếng ồn', 'xử phạt môi trường'
+  ];
+  const matchesEnv = envCoreWords.some(kw => content.includes(kw));
+  const matchesScope = ENV_INCLUDE_KEYWORDS.some(kw => content.includes(kw));
+  return matchesEnv && matchesScope;
+}
+
+function scoreEnvNewsPriority(article) {
+  const text = `${article?.title || ''} ${article?.summary || article?.description || ''}`.toLowerCase();
+  let score = 0;
+
+  const dongThapPlaces = [
+    'đồng tháp', 'cao lãnh', 'sa đéc', 'hồng ngự', 'tháp mười',
+    'tam nông', 'lấp vò', 'lai vung', 'thanh bình', 'châu thành', 'tân hồng'
+  ];
+  if (dongThapPlaces.some(p => text.includes(p))) score += 100;
+  if (text.includes('đồng bằng sông cửu long') || text.includes('miền tây')) score += 50;
+  if (text.includes('ô nhiễm')) score += 25;
+
+  return score;
+}
+
+function filterAndRankEnvironmentNews(articles = []) {
+  if (!Array.isArray(articles)) return [];
+  return articles
+    .filter(isRelevantEnvNews)
+    .sort((a, b) => scoreEnvNewsPriority(b) - scoreEnvNewsPriority(a));
+}
+
 let RSS_NEWS_ARTICLES = [];
 let CURRENT_TOPIC_FILTER = 'ALL';
+let EDITING_ARTICLE_ID = null;
+
+function isCurrentUserAdmin() {
+  return typeof getNormalizedRoleType === 'function' && getNormalizedRoleType() === 'admin';
+}
 
 function getStoredVideos() {
   try {
@@ -71,7 +141,7 @@ function renderYouTubePlaylist() {
   if (!container) return;
 
   const videos = getStoredVideos();
-  const isAdmin = typeof getNormalizedRoleType === 'function' && getNormalizedRoleType() === 'admin';
+  const isAdmin = isCurrentUserAdmin();
   const customIds = new Set(getStoredAdminVideosOnly().map(v => v.id));
 
   container.innerHTML = videos.map((vid) => {
@@ -121,9 +191,40 @@ function selectYouTubeVideo(videoId, title) {
   if (watchBtn) watchBtn.href = `https://www.youtube.com/watch?v=${videoId}`;
 }
 
+function syncArticleFormSubmitButton() {
+  const form = document.getElementById('adminAddArticleForm');
+  if (!form) return;
+
+  const submitBtn = form.querySelector('button[type="submit"]');
+  if (submitBtn) {
+    submitBtn.textContent = EDITING_ARTICLE_ID ? 'Lưu chỉnh sửa bài viết' : 'Đăng bài báo';
+  }
+
+  let cancelBtn = document.getElementById('cancelEditArticleBtn');
+  if (EDITING_ARTICLE_ID && submitBtn && !cancelBtn) {
+    cancelBtn = document.createElement('button');
+    cancelBtn.type = 'button';
+    cancelBtn.id = 'cancelEditArticleBtn';
+    cancelBtn.textContent = 'Hủy sửa';
+    cancelBtn.className = 'ml-2 px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-200 hover:bg-slate-300 text-slate-700';
+    cancelBtn.onclick = () => {
+      EDITING_ARTICLE_ID = null;
+      form.reset();
+      syncArticleFormSubmitButton();
+    };
+    submitBtn.insertAdjacentElement('afterend', cancelBtn);
+  } else if (!EDITING_ARTICLE_ID && cancelBtn) {
+    cancelBtn.remove();
+  }
+}
+
 function openAdminMediaModal(defaultTab = 'article') {
   const modal = document.getElementById('adminMediaModal');
   if (!modal) return;
+  if (defaultTab !== 'article') {
+    EDITING_ARTICLE_ID = null;
+  }
+  syncArticleFormSubmitButton();
   modal.classList.remove('hidden');
   switchAdminMediaFormTab(defaultTab);
 }
@@ -131,6 +232,59 @@ function openAdminMediaModal(defaultTab = 'article') {
 function closeAdminMediaModal() {
   const modal = document.getElementById('adminMediaModal');
   if (modal) modal.classList.add('hidden');
+  EDITING_ARTICLE_ID = null;
+  document.getElementById('adminAddArticleForm')?.reset();
+  syncArticleFormSubmitButton();
+}
+
+function startEditAdminArticle(articleId, event) {
+  if (event) {
+    event.preventDefault();
+    event.stopPropagation();
+  }
+
+  const list = getStoredAdminArticles();
+  const target = list.find(item => item.id === articleId);
+  if (!target) return;
+
+  EDITING_ARTICLE_ID = articleId;
+  openAdminMediaModal('article');
+
+  const titleInput = document.getElementById('adminNewsTitle');
+  const sourceInput = document.getElementById('adminNewsSource');
+  const linkInput = document.getElementById('adminNewsLink');
+  const imageInput = document.getElementById('adminNewsImage');
+  const summaryInput = document.getElementById('adminNewsSummary');
+
+  if (titleInput) titleInput.value = target.title || '';
+  if (sourceInput) sourceInput.value = target.source || 'Bản tin MT Xanh';
+  if (linkInput) linkInput.value = target.link || '#';
+  if (imageInput) imageInput.value = target.image || '/images/logonienluan.jpg';
+  if (summaryInput) summaryInput.value = target.summary || '';
+
+  syncArticleFormSubmitButton();
+}
+
+function deleteAdminArticle(articleId, event) {
+  if (event) {
+    event.preventDefault();
+    event.stopPropagation();
+  }
+
+  const nextList = getStoredAdminArticles().filter(item => item.id !== articleId);
+  localStorage.setItem(STORAGE_KEYS.ADMIN_ARTICLES, JSON.stringify(nextList));
+
+  if (EDITING_ARTICLE_ID === articleId) {
+    EDITING_ARTICLE_ID = null;
+    document.getElementById('adminAddArticleForm')?.reset();
+    syncArticleFormSubmitButton();
+  }
+
+  rebuildCombinedNewsAndRender();
+
+  if (window.app && typeof window.app.showToast === 'function') {
+    window.app.showToast('Đã xóa bài báo', 'success');
+  }
 }
 
 function switchAdminMediaFormTab(tab) {
@@ -165,24 +319,47 @@ function handleAdminAddArticleSubmit(event) {
   if (!title) return;
 
   const list = getStoredAdminArticles();
-  list.unshift({
-    id: 'admin-news-' + Date.now(),
-    title,
-    source,
-    link: link || '#newsFeedSection',
-    image: image || '/images/logonienluan.jpg',
-    summary,
-    pubDate: new Date().toISOString(),
-    isAdminAdded: true
-  });
+  const wasEditing = Boolean(EDITING_ARTICLE_ID);
+
+  if (EDITING_ARTICLE_ID) {
+    const idx = list.findIndex(item => item.id === EDITING_ARTICLE_ID);
+    if (idx !== -1) {
+      list[idx] = {
+        ...list[idx],
+        title,
+        source,
+        link: link || '#newsFeedSection',
+        image: image || '/images/logonienluan.jpg',
+        summary,
+        pubDate: new Date().toISOString(),
+        isAdminAdded: true
+      };
+    }
+  } else {
+    list.unshift({
+      id: 'admin-news-' + Date.now(),
+      title,
+      source,
+      link: link || '#newsFeedSection',
+      image: image || '/images/logonienluan.jpg',
+      summary,
+      pubDate: new Date().toISOString(),
+      isAdminAdded: true
+    });
+  }
 
   localStorage.setItem(STORAGE_KEYS.ADMIN_ARTICLES, JSON.stringify(list));
+  EDITING_ARTICLE_ID = null;
   document.getElementById('adminAddArticleForm')?.reset();
+  syncArticleFormSubmitButton();
   closeAdminMediaModal();
   rebuildCombinedNewsAndRender();
 
   if (window.app && typeof window.app.showToast === 'function') {
-    window.app.showToast('Đã đăng bài báo môi trường mới cho người dân', 'success');
+    window.app.showToast(
+      wasEditing ? 'Đã cập nhật chỉnh sửa bài báo' : 'Đã đăng bài báo môi trường mới cho người dân',
+      'success'
+    );
   }
 }
 
@@ -222,14 +399,19 @@ function deleteAdminVideo(videoId) {
 
 function getNewsCandidateUrls() {
   const candidates = [];
-  if (window.location && window.location.origin && window.location.origin.startsWith('http')) {
-    candidates.push(`${window.location.origin}/api/v1/news`);
-  }
+  const isLocalStaticFrontend = window.location
+    && ['localhost', '127.0.0.1'].includes(window.location.hostname)
+    && window.location.port === '3000';
+
   if (window.API_CONFIG && window.API_CONFIG.BASE_URL) {
     candidates.push(`${window.API_CONFIG.BASE_URL.replace(/\/$/, '')}/news`);
   }
-  candidates.push('http://localhost:5000/api/v1/news');
-  candidates.push('http://localhost:3000/api/v1/news');
+  if (!isLocalStaticFrontend && window.location && window.location.origin && window.location.origin.startsWith('http')) {
+    candidates.push(`${window.location.origin}/api/v1/news`);
+  }
+  if (window.ECO_BACKEND_ORIGIN) {
+    candidates.push(`${window.ECO_BACKEND_ORIGIN}/api/v1/news`);
+  }
   return [...new Set(candidates)];
 }
 
@@ -237,13 +419,15 @@ async function loadRealNewsFromBackend(showToast = false) {
   const updatedBadge = document.getElementById('newsUpdatedBadge');
   let rssArticles = [];
 
-  for (const url of getNewsCandidateUrls()) {
+  for (const baseUrl of getNewsCandidateUrls()) {
     try {
+      const separator = baseUrl.includes('?') ? '&' : '?';
+      const url = showToast ? `${baseUrl}${separator}refresh=1` : baseUrl;
       const res = await fetch(url);
       if (!res.ok) continue;
       const data = await res.json();
       if (Array.isArray(data.articles)) {
-        rssArticles = data.articles;
+        rssArticles = filterAndRankEnvironmentNews(data.articles);
         if (updatedBadge && data.updated_at) {
           const t = new Date(data.updated_at).toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' });
           updatedBadge.textContent = `Cập nhật ${t}`;
@@ -273,6 +457,39 @@ function rebuildCombinedNewsAndRender() {
   renderRealNewsGrid(CURRENT_TOPIC_FILTER, allArticles);
 }
 
+function startEnvironmentNewsAutoRefresh() {
+  if (window.__ENV_NEWS_REFRESH_STARTED__) return;
+  window.__ENV_NEWS_REFRESH_STARTED__ = true;
+
+  window.setInterval(() => {
+    if (document.visibilityState === 'visible') {
+      loadRealNewsFromBackend(false);
+    }
+  }, 30 * 60 * 1000);
+
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible') {
+      loadRealNewsFromBackend(false);
+    }
+  });
+}
+
+function renderAdminArticleActions(article) {
+  if (!article || !article.isAdminAdded || !isCurrentUserAdmin()) return '';
+  return `
+    <div class="inline-flex items-center gap-1.5">
+      <button type="button" onclick="startEditAdminArticle('${article.id}', event)"
+        class="px-2 py-0.5 rounded bg-amber-100 hover:bg-amber-200 text-amber-800 text-[10px] font-bold">
+        Sửa
+      </button>
+      <button type="button" onclick="deleteAdminArticle('${article.id}', event)"
+        class="px-2 py-0.5 rounded bg-rose-100 hover:bg-rose-200 text-rose-700 text-[10px] font-bold">
+        Xóa
+      </button>
+    </div>
+  `;
+}
+
 function renderLeftColumnNews(articles) {
   const container = document.getElementById('leftColumnNewsList');
   if (!container) return;
@@ -283,18 +500,24 @@ function renderLeftColumnNews(articles) {
   }
 
   container.innerHTML = articles.map(a => `
-    <a href="${a.link}" target="_blank" rel="noopener noreferrer"
-      class="news-card block bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden group">
-      <div class="h-32 overflow-hidden bg-slate-100 relative">
-        <img src="${a.image}" alt="${a.title}" onerror="this.src='/images/logonienluan.jpg'" class="news-img w-full h-full object-cover">
-        <span class="absolute top-2 left-2 px-2 py-0.5 rounded bg-eco-700/95 text-white text-[10px] font-bold">${a.source}</span>
-      </div>
-      <div class="p-3">
-        <h4 class="text-xs font-extrabold text-slate-800 group-hover:text-eco-700 line-clamp-2 leading-snug">
-          ${a.title}
-        </h4>
-      </div>
-    </a>
+    <div class="news-card block bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden group">
+      <a href="${a.link}" target="_blank" rel="noopener noreferrer" class="block">
+        <div class="h-32 overflow-hidden bg-slate-100 relative">
+          <img src="${a.image}" alt="${a.title}" onerror="this.src='/images/logonienluan.jpg'" class="news-img w-full h-full object-cover">
+          <span class="absolute top-2 left-2 px-2 py-0.5 rounded bg-eco-700/95 text-white text-[10px] font-bold">${a.source}</span>
+        </div>
+        <div class="p-3">
+          <h4 class="text-xs font-extrabold text-slate-800 group-hover:text-eco-700 line-clamp-2 leading-snug">
+            ${a.title}
+          </h4>
+        </div>
+      </a>
+      ${(a.isAdminAdded && isCurrentUserAdmin()) ? `
+        <div class="px-3 pb-2.5 flex items-center justify-end gap-1.5">
+          ${renderAdminArticleActions(a)}
+        </div>
+      ` : ''}
+    </div>
   `).join('');
 }
 
@@ -330,7 +553,10 @@ function renderHeroFeaturedNews(article) {
       </div>
       <div class="flex items-center justify-between mt-3 pt-2.5 border-t border-slate-100 text-[11px] text-slate-400">
         <span>🕒 ${timeStr}</span>
-        <span class="font-bold text-eco-700">Đọc bài viết ↗</span>
+        <div class="flex items-center gap-2">
+          ${renderAdminArticleActions(article)}
+          <span class="font-bold text-eco-700">Đọc bài viết ↗</span>
+        </div>
       </div>
     </div>
   `;
@@ -346,17 +572,19 @@ function renderSideQuickNews(articles) {
   }
 
   container.innerHTML = articles.map((a, i) => `
-    <a href="${a.link}" target="_blank" rel="noopener noreferrer"
-      class="${i > 0 ? 'pt-2.5' : ''} flex items-start gap-2.5 group">
-      <img src="${a.image}" alt="${a.title}" onerror="this.src='/images/logonienluan.jpg'"
-        class="w-16 h-12 rounded-lg object-cover bg-slate-100 shrink-0">
-      <div class="min-w-0 flex-1">
-        <h4 class="text-xs font-bold text-slate-800 group-hover:text-eco-700 line-clamp-2 leading-snug">
-          ${a.title}
-        </h4>
-        <span class="text-[10px] text-slate-400">${a.source}</span>
-      </div>
-    </a>
+    <div class="${i > 0 ? 'pt-2.5' : ''} flex items-start gap-2.5 group">
+      <a href="${a.link}" target="_blank" rel="noopener noreferrer" class="flex items-start gap-2.5 min-w-0 flex-1">
+        <img src="${a.image}" alt="${a.title}" onerror="this.src='/images/logonienluan.jpg'"
+          class="w-16 h-12 rounded-lg object-cover bg-slate-100 shrink-0">
+        <div class="min-w-0 flex-1">
+          <h4 class="text-xs font-bold text-slate-800 group-hover:text-eco-700 line-clamp-2 leading-snug">
+            ${a.title}
+          </h4>
+          <span class="text-[10px] text-slate-400">${a.source}</span>
+        </div>
+      </a>
+      ${renderAdminArticleActions(a)}
+    </div>
   `).join('');
 }
 
@@ -386,9 +614,8 @@ function renderRealNewsGrid(keywordFilter = 'ALL', preloadedAll = null) {
       : '';
 
     return `
-      <a href="${article.link}" target="_blank" rel="noopener noreferrer"
-        class="news-card bg-white rounded-2xl border border-slate-200/90 shadow-sm hover:shadow-xl transition-all overflow-hidden flex flex-col justify-between group">
-        <div>
+      <div class="news-card bg-white rounded-2xl border border-slate-200/90 shadow-sm hover:shadow-xl transition-all overflow-hidden flex flex-col justify-between group">
+        <a href="${article.link}" target="_blank" rel="noopener noreferrer" class="block">
           <div class="relative h-44 overflow-hidden bg-slate-100">
             <img src="${article.image}" alt="${article.title}" onerror="this.src='/images/logonienluan.jpg'" class="news-img w-full h-full object-cover">
             <span class="absolute top-3 left-3 px-2.5 py-1 rounded-lg text-[10px] font-bold bg-white/95 text-eco-800 shadow-sm">
@@ -404,12 +631,15 @@ function renderRealNewsGrid(keywordFilter = 'ALL', preloadedAll = null) {
               ${article.summary || ''}
             </p>
           </div>
-        </div>
+        </a>
         <div class="px-4 py-3 border-t border-slate-100 bg-slate-50/60 flex items-center justify-between text-[11px]">
           <span class="text-slate-400">${article.isAdminAdded ? 'Cổng MT Xanh' : 'Nguồn báo chí'}</span>
-          <span class="font-bold text-eco-700">Mở bài viết ↗</span>
+          <div class="flex items-center gap-2">
+            ${renderAdminArticleActions(article)}
+            <a href="${article.link}" target="_blank" rel="noopener noreferrer" class="font-bold text-eco-700">Mở bài viết ↗</a>
+          </div>
         </div>
-      </a>
+      </div>
     `;
   }).join('');
 }

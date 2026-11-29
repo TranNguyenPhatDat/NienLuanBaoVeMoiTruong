@@ -7,12 +7,13 @@ require('dotenv').config();
 const { poolPromise } = require('./config/db');
 
 const authRoutes = require('./routes/authRoutes');
+const aiRoutes = require('./routes/aiRoutes');
 const reportRoutes = require('./routes/reportRoutes');
 const newsRoutes = require('./routes/newsRoutes');
 
 const app = express();
 app.use(cors());
-app.use(express.json());
+app.use(express.json({ limit: '10mb' }));
 
 // Đảm bảo thư mục images/uploads tồn tại để lưu ảnh người dân & admin tải lên
 const uploadDir = path.join(__dirname, 'images', 'uploads');
@@ -58,6 +59,7 @@ app.post('/api/v1/upload', upload.single('image'), (req, res) => {
 });
 
 app.use('/api/v1/news', newsRoutes);
+app.use('/api/v1/ai', aiRoutes);
 app.use('/api/v1/auth', authRoutes);
 app.use('/api/v1/reports', reportRoutes);
 

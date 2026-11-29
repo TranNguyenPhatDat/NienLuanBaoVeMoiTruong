@@ -230,12 +230,13 @@
   </div>
 
   <script>
-    const BACKEND_API = 'http://localhost:5000/api/v1';
+    const BACKEND_ORIGIN = `${window.location.protocol === 'https:' ? 'https:' : 'http:'}//${window.location.hostname || 'localhost'}:5000`;
+    const BACKEND_API = `${BACKEND_ORIGIN}/api/v1`;
 
     const LOGO_CANDIDATES = [
       '/images/logonienluan.jpg',
       'images/logonienluan.jpg',
-      'http://localhost:5000/images/logonienluan.jpg'
+      `${BACKEND_ORIGIN}/images/logonienluan.jpg`
     ];
 
     const KNOWN_ACCOUNTS = {

@@ -287,6 +287,7 @@ document.addEventListener('DOMContentLoaded', () => {
   applyRolePermissionsUI();
   if (typeof renderYouTubePlaylist === 'function') renderYouTubePlaylist();
   if (typeof loadRealNewsFromBackend === 'function') loadRealNewsFromBackend(false);
+  if (typeof startEnvironmentNewsAutoRefresh === 'function') startEnvironmentNewsAutoRefresh();
   renderHomeRecentReports();
 
   setTimeout(() => {

@@ -1,9 +1,12 @@
 /**
- * API Service
- * Giao tiếp trực tiếp với Express Backend (http://localhost:5000/api/v1)
+- API Service
+- Giao tiếp trực tiếp với Express Backend.
  */
 
-const API_BASE_URL = 'http://localhost:5000/api/v1';
+const BACKEND_ORIGIN = window.ECO_BACKEND_ORIGIN
+  || `http://${window.location.hostname || 'localhost'}:5000`;
+const API_BASE_URL = `${BACKEND_ORIGIN}/api/v1`;
+window.API_CONFIG = window.API_CONFIG || { BASE_URL: API_BASE_URL };
 
 class ApiService {
   constructor() {
@@ -42,7 +45,7 @@ class ApiService {
     try {
       const controller = new AbortController();
       const timeoutId = setTimeout(() => controller.abort(), 2000);
-      const res = await fetch('http://localhost:5000/', { signal: controller.signal });
+      const res = await fetch(`${BACKEND_ORIGIN}/`, { signal: controller.signal });
       clearTimeout(timeoutId);
       this.backendAvailable = res.ok;
     } catch {
@@ -114,6 +117,7 @@ class ApiService {
       if (filter.status) params.append('status', filter.status);
       if (filter.pollution_type_id) params.append('pollution_type_id', filter.pollution_type_id);
       if (filter.severity_level) params.append('severity_level', filter.severity_level);
+      if (filter.ward) params.append('ward', filter.ward);
       if (filter.search) params.append('search', filter.search);
 
       const qs = params.toString() ? `?${params.toString()}` : '';
@@ -159,6 +163,37 @@ class ApiService {
       method: 'PATCH',
       body: JSON.stringify(updateData)
     });
+  }
+
+  // Xuất danh sách phản ánh ra file CSV (mở chuẩn UTF-8 trên Excel)
+  async exportReportsCsv(filter = {}, filename = 'bao-cao-moi-truong-cao-lanh.csv') {
+    const list = await this.getReports(filter);
+    const headers = ['ID', 'Tieu de', 'Loai o nhiem', 'Muc do', 'Trang thai', 'Dia chi', 'Vi do', 'Kinh do', 'Ngay tao'];
+    const escapeCell = (val) => `"${String(val ?? '').replace(/"/g, '""')}"`;
+
+    const rows = (Array.isArray(list) ? list : []).map(r => [
+      r.id,
+      r.title,
+      r.pollution_type_name || '',
+      r.severity_level || '',
+      r.status || '',
+      r.address_text || '',
+      r.latitude || '',
+      r.longitude || '',
+      r.created_at ? new Date(r.created_at).toLocaleString('vi-VN') : ''
+    ].map(escapeCell).join(','));
+
+    const csvContent = '\uFEFF' + [headers.map(escapeCell).join(','), ...rows].join('\n');
+    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.setAttribute('download', filename);
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(url);
+    return list;
   }
 }
 
