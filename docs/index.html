@@ -127,6 +127,14 @@
       animation: staffCommandEnter 0.3s ease-out both;
       border: 1px solid rgba(255, 255, 255, 0.18);
     }
+    .staff-command-sidebar {
+      position: sticky;
+      top: calc(3.25rem + env(safe-area-inset-top));
+      align-self: start;
+      max-height: calc(100vh - 4rem - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+      overflow-y: auto;
+      overscroll-behavior: contain;
+    }
     .staff-command-action {
       transition: transform 0.18s ease, box-shadow 0.18s ease, filter 0.18s ease;
     }
@@ -174,12 +182,85 @@
       body {
         padding-bottom: calc(74px + env(safe-area-inset-bottom));
       }
+      .site-masthead {
+        flex-direction: column;
+        gap: 0.65rem;
+      }
+      #siteBrand {
+        width: 100%;
+        justify-content: center;
+        gap: 0.625rem;
+      }
+      #siteBrand .leading-tight {
+        max-width: calc(100vw - 6rem);
+        min-width: 0;
+        text-align: center;
+      }
+      #siteBrand .leading-tight > .flex {
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 0.35rem;
+      }
       #siteBrand .text-2xl {
-        font-size: 1.25rem;
+        font-size: clamp(1rem, 4.6vw, 1.2rem);
+        white-space: normal;
       }
       #siteBrand .w-14 {
         width: 2.75rem;
         height: 2.75rem;
+      }
+      #brandSubtitle {
+        white-space: normal;
+        line-height: 1.35;
+      }
+      #siteHeaderActions {
+        width: 100%;
+        margin-left: 0;
+        justify-content: center;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+      }
+      #siteHeaderActions #userNavContainer {
+        justify-content: center;
+        border-left: 0;
+        padding-left: 0;
+      }
+      #siteHeaderActions #userNavContainer > div {
+        text-align: center;
+      }
+      #portalWorkspace.has-staff-sidebar {
+        grid-template-columns: minmax(7rem, 34%) minmax(0, 1fr);
+        gap: 0.5rem;
+      }
+      #staffCommandCard {
+        padding: 0.625rem;
+      }
+      #staffCommandTitle {
+        font-size: 0.68rem;
+        overflow-wrap: anywhere;
+      }
+      #staffCommandUrgentCount {
+        width: 100%;
+        justify-content: center;
+        text-align: center;
+        white-space: normal;
+        font-size: 0.58rem;
+        padding: 0.3rem 0.4rem;
+      }
+      #staffCommandDesc {
+        font-size: 0.58rem;
+        line-height: 1.35;
+      }
+      #staffCommandCard > div:last-child {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 0.35rem;
+      }
+      #staffCommandCard button {
+        padding: 0.55rem 0.4rem;
+        font-size: 0.6rem;
+        line-height: 1.3;
+        text-align: center;
+        overflow-wrap: anywhere;
       }
     }
     @media (min-width: 1024px) {
@@ -224,7 +305,7 @@
       </div>
     </div>
 
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-2.5 sm:py-4 flex flex-wrap items-center justify-between gap-4">
+    <div class="site-masthead max-w-7xl mx-auto px-4 sm:px-6 py-2.5 sm:py-4 flex flex-wrap items-center justify-between gap-4">
       <div class="hidden xl:flex flex-col text-[11px] text-slate-500 space-y-0.5 shrink-0">
         <span>Đường dây nóng: <strong class="text-slate-700">0277.3851.999</strong></span>
         <span>Tiếp nhận phản ánh 24/7: <strong class="text-slate-700">0277.3851.113</strong></span>
@@ -253,14 +334,15 @@
 
         <div class="leading-tight">
           <div class="text-[11px] font-bold uppercase tracking-widest text-eco-700">Cổng thông tin điện tử</div>
-          <div class="flex items-center gap-2.5">
+          <div class="flex flex-wrap items-center justify-center sm:justify-start gap-2.5">
             <span class="text-2xl sm:text-[28px] font-extrabold tracking-tight text-eco-700 whitespace-nowrap">
               MT XANH <span class="text-amber-500">&</span> <span class="text-rose-600">Cuộc sống</span>
             </span>
             <span id="currentRoleBadge" class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wide bg-emerald-100 text-emerald-800 border border-emerald-200 whitespace-nowrap">
               NGƯỜI DÂN
             </span>
-            <span id="backendStatusBadge" role="status" aria-label="Đang kiểm tra kết nối máy chủ" title="Đang kiểm tra kết nối máy chủ" class="inline-flex items-center">
+            <span aria-hidden="true" class="h-2.5 w-2.5 rounded-full bg-emerald-500"></span>
+            <span id="backendStatusBadge" role="status" aria-label="Đang kiểm tra kết nối máy chủ" title="Đang kiểm tra kết nối máy chủ" class="sr-only">
               <span id="backendStatusDot" aria-hidden="true" class="h-2.5 w-2.5 rounded-full bg-slate-400"></span>
               <span id="backendStatusText" class="sr-only">Đang kiểm tra kết nối máy chủ</span>
             </span>
@@ -419,7 +501,7 @@
 
   <main class="flex-1 max-w-7xl w-full mx-auto p-4 sm:p-6">
     <div id="portalWorkspace" class="grid grid-cols-1 gap-5 items-start">
-      <aside id="staffQuickCommandBar" class="hidden w-full lg:sticky lg:top-4 no-print">
+      <aside id="staffQuickCommandBar" class="staff-command-sidebar hidden w-full no-print">
         <div id="staffCommandCard" class="role-admin-banner staff-command-card rounded-2xl p-4 text-white shadow-md flex flex-col gap-3">
           <div class="space-y-2 border-b border-white/15 pb-3">
             <div class="text-[10px] font-bold uppercase tracking-[0.16em] text-white/70">Trung tâm điều hành</div>

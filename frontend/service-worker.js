@@ -1,4 +1,4 @@
-const CACHE_NAME = 'mt-xanh-pwa-v7';
+const CACHE_NAME = 'mt-xanh-pwa-v9';
 const STATIC_ASSETS = [
   './',
   './index.html',
