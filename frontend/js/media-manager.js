@@ -34,7 +34,8 @@ const DEFAULT_YOUTUBE_VIDEOS = [
 
 const STORAGE_KEYS = {
   ADMIN_VIDEOS: 'mtxanh_admin_videos_v1',
-  ADMIN_ARTICLES: 'mtxanh_admin_articles_v1'
+  ADMIN_ARTICLES: 'mtxanh_admin_articles_v1',
+  ENVIRONMENT_NEWS: 'mtxanh_environment_news_v1'
 };
 
 const ENV_INCLUDE_KEYWORDS = [
@@ -102,7 +103,59 @@ function filterAndRankEnvironmentNews(articles = []) {
     .sort((a, b) => scoreEnvNewsPriority(b) - scoreEnvNewsPriority(a));
 }
 
-let RSS_NEWS_ARTICLES = [];
+const FALLBACK_ENVIRONMENT_NEWS = [
+  {
+    source: 'Báo Đồng Tháp',
+    title: 'Đồng Tháp: Hoàn thành công trình khắc phục sạt lở sông Tiền hơn 18,8 tỷ đồng tại phường Cao Lãnh',
+    link: 'https://baodongthap.vn/dong-thap-hoan-thanh-cong-trinh-khac-phuc-sat-lo-song-tien-hon-18-8-ty-dong-a247380.html',
+    summary: 'Tuyến kè thuộc ô bao tiểu vùng TTĐ2 (khóm Đông Hòa, phường Cao Lãnh) hoàn thành giúp bảo vệ bờ sông Tiền, ngăn triều cường và giữ ổn định nguồn nước dân sinh.',
+    image: 'https://images.unsplash.com/photo-1500382017468-9049fed747ef?w=800&q=80',
+    pubDate: '2026-11-19T00:00:00+07:00'
+  },
+  {
+    source: 'Báo Đồng Tháp',
+    title: 'Cảnh báo nguy cơ thiếu nước ngọt trên lưu vực sông Cửu Long mùa cạn 2026 - 2027',
+    link: 'https://baodongthap.vn/canh-bao-nguy-co-thieu-nuoc-ngot-tren-luu-vuc-song-cuu-long-a247456.html',
+    summary: 'Bộ NN&MT nhận định nguồn nước lưu vực sông Cửu Long mùa cạn có nguy cơ thiếu hụt, đề nghị các địa phương chủ động giải pháp bảo vệ nguồn nước cấp sinh hoạt.',
+    image: 'https://images.unsplash.com/photo-1470071459604-3b5ec3a7fe05?w=800&q=80',
+    pubDate: '2026-11-21T00:00:00+07:00'
+  },
+  {
+    source: 'Báo Đồng Tháp',
+    title: 'Đồng Tháp: Các xã đảm bảo tốt việc thu gom rác thải sinh hoạt',
+    link: 'https://baodongthap.vn/dong-thap-cac-xa-dam-bao-tot-viec-thu-gom-rac-thai-sinh-hoat-a124136.html',
+    summary: 'Tỉnh Đồng Tháp tăng cường kiểm soát công tác thu gom, vận chuyển và xử lý rác thải sinh hoạt tại các bãi chôn lấp lớn như Mỏ Thét (phường Cao Lãnh).',
+    image: 'https://images.unsplash.com/photo-1532996122724-e3c354a0b15b?w=800&q=80'
+  }
+];
+
+const MAX_CACHED_ENVIRONMENT_NEWS = 100;
+
+function mergeEnvironmentNews(previousArticles = [], newArticles = []) {
+  const seenLinks = new Set();
+  const merged = [];
+
+  for (const article of [...newArticles, ...previousArticles]) {
+    if (!article || typeof article.title !== 'string' || typeof article.link !== 'string') continue;
+    const link = article.link.trim();
+    if (!link || seenLinks.has(link)) continue;
+    seenLinks.add(link);
+    merged.push(article);
+  }
+
+  return filterAndRankEnvironmentNews(merged).slice(0, MAX_CACHED_ENVIRONMENT_NEWS);
+}
+
+function getCachedEnvironmentNews() {
+  try {
+    const stored = JSON.parse(localStorage.getItem(STORAGE_KEYS.ENVIRONMENT_NEWS) || '[]');
+    return mergeEnvironmentNews(FALLBACK_ENVIRONMENT_NEWS, Array.isArray(stored) ? stored : []);
+  } catch {
+    return [...FALLBACK_ENVIRONMENT_NEWS];
+  }
+}
+
+let RSS_NEWS_ARTICLES = getCachedEnvironmentNews();
 let CURRENT_TOPIC_FILTER = 'ALL';
 let EDITING_ARTICLE_ID = null;
 
@@ -417,7 +470,9 @@ function getNewsCandidateUrls() {
 
 async function loadRealNewsFromBackend(showToast = false) {
   const updatedBadge = document.getElementById('newsUpdatedBadge');
-  let rssArticles = [];
+  let rssArticles = RSS_NEWS_ARTICLES;
+  let matchedFreshArticles = false;
+  let receivedNewsResponse = false;
 
   for (const baseUrl of getNewsCandidateUrls()) {
     try {
@@ -427,8 +482,18 @@ async function loadRealNewsFromBackend(showToast = false) {
       if (!res.ok) continue;
       const data = await res.json();
       if (Array.isArray(data.articles)) {
-        rssArticles = filterAndRankEnvironmentNews(data.articles);
-        if (updatedBadge && data.updated_at) {
+        receivedNewsResponse = true;
+        const freshArticles = filterAndRankEnvironmentNews(data.articles);
+        if (freshArticles.length > 0) {
+          rssArticles = mergeEnvironmentNews(RSS_NEWS_ARTICLES, freshArticles);
+          matchedFreshArticles = true;
+          try {
+            localStorage.setItem(STORAGE_KEYS.ENVIRONMENT_NEWS, JSON.stringify(rssArticles));
+          } catch (error) {
+            console.warn('Không thể lưu bộ nhớ đệm tin tức môi trường.', error);
+          }
+        }
+        if (updatedBadge && matchedFreshArticles && data.updated_at) {
           const t = new Date(data.updated_at).toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' });
           updatedBadge.textContent = `Cập nhật ${t}`;
         }
@@ -440,10 +505,21 @@ async function loadRealNewsFromBackend(showToast = false) {
   }
 
   RSS_NEWS_ARTICLES = rssArticles;
+  if (updatedBadge && !matchedFreshArticles) {
+    updatedBadge.textContent = rssArticles.length
+      ? 'Đang hiển thị tin đã lưu / dự phòng'
+      : receivedNewsResponse ? 'Chưa có tin phù hợp' : 'Không thể tải tin';
+  }
   rebuildCombinedNewsAndRender();
 
   if (showToast && window.app && typeof window.app.showToast === 'function') {
-    window.app.showToast('Đã làm mới danh sách tin tức môi trường', 'success');
+    if (matchedFreshArticles) {
+      window.app.showToast('Đã làm mới danh sách tin tức môi trường', 'success');
+    } else if (rssArticles.length) {
+      window.app.showToast('Chưa tải được tin mới; đang hiển thị tin đã lưu / dự phòng.', 'warning');
+    } else {
+      window.app.showToast('Không tải được tin tức môi trường. Vui lòng thử lại sau.', 'error');
+    }
   }
 }
 

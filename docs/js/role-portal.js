@@ -42,14 +42,44 @@ function getNormalizedRoleType() {
   return 'citizen';
 }
 
+function setStaffCommandPanelOpen(isOpen, restoreFocus = false) {
+  const panel = document.getElementById('staffQuickCommandBar');
+  const backdrop = document.getElementById('staffCommandBackdrop');
+  const toggle = document.getElementById('staffCommandToggle');
+  if (!panel || !backdrop || !toggle) return;
+
+  panel.classList.toggle('hidden', !isOpen);
+  backdrop.classList.toggle('hidden', !isOpen);
+  toggle.setAttribute('aria-expanded', String(isOpen));
+
+  if (isOpen) {
+    panel.querySelector('[data-staff-command-close]')?.focus();
+  } else if (restoreFocus && !toggle.classList.contains('hidden')) {
+    toggle.focus();
+  }
+}
+
+function toggleStaffCommandPanel() {
+  const panel = document.getElementById('staffQuickCommandBar');
+  setStaffCommandPanelOpen(Boolean(panel && panel.classList.contains('hidden')));
+}
+
+function closeStaffCommandPanel() {
+  setStaffCommandPanelOpen(false, true);
+}
+
+document.addEventListener('keydown', event => {
+  if (event.key === 'Escape') closeStaffCommandPanel();
+});
+
 function applyRolePermissionsUI() {
   const roleType = getNormalizedRoleType();
   const badgeEl = document.getElementById('currentRoleBadge');
   const subtitleEl = document.getElementById('brandSubtitle');
   const topBannerText = document.getElementById('topBannerText');
   const staffBar = document.getElementById('staffQuickCommandBar');
+  const staffToggle = document.getElementById('staffCommandToggle');
   const staffCard = document.getElementById('staffCommandCard');
-  const portalWorkspace = document.getElementById('portalWorkspace');
   const staffTitle = document.getElementById('staffCommandTitle');
   const staffUrgentBadge = document.getElementById('staffCommandUrgentCount');
   const officerPanel = document.getElementById('officerControlPanel');
@@ -81,8 +111,7 @@ function applyRolePermissionsUI() {
     }
     if (subtitleEl) subtitleEl.textContent = 'Điều phối & Quản trị hệ thống MT Xanh';
     if (topBannerText) topBannerText.textContent = 'Chế độ Quản lý (Admin) — Đăng tin/video mới, Sổ bộ phản ánh & Báo cáo thống kê';
-    if (staffBar) staffBar.classList.remove('hidden');
-    if (portalWorkspace) portalWorkspace.classList.add('has-staff-sidebar');
+    if (staffToggle) staffToggle.classList.remove('hidden');
     if (staffCard) staffCard.className = 'role-admin-banner staff-command-card rounded-2xl p-4 text-white shadow-md flex flex-col gap-3';
     if (staffTitle) staffTitle.textContent = 'Bảng điều hành Quản lý (Admin)';
     if (navTabList) navTabList.classList.remove('hidden');
@@ -101,8 +130,7 @@ function applyRolePermissionsUI() {
     }
     if (subtitleEl) subtitleEl.textContent = 'Nghiệp vụ xác minh & xử lý hiện trường';
     if (topBannerText) topBannerText.textContent = 'Chế độ Công an / Cán bộ — Xác minh hiện trường, lập biên bản & xử lý hồ sơ';
-    if (staffBar) staffBar.classList.remove('hidden');
-    if (portalWorkspace) portalWorkspace.classList.add('has-staff-sidebar');
+    if (staffToggle) staffToggle.classList.remove('hidden');
     if (staffCard) staffCard.className = 'role-police-banner staff-command-card rounded-2xl p-4 text-white shadow-md flex flex-col gap-3';
     if (staffTitle) staffTitle.textContent = 'Bảng điều hành Công an / Cán bộ hiện trường';
     if (navTabList) navTabList.classList.remove('hidden');
@@ -121,8 +149,9 @@ function applyRolePermissionsUI() {
     }
     if (subtitleEl) subtitleEl.textContent = 'Giám sát Môi trường Đô thị & Cộng đồng TP. Cao Lãnh';
     if (topBannerText) topBannerText.textContent = 'Cổng Thông Tin & Giám Sát Môi Trường Đô Thị TP. Cao Lãnh';
+    setStaffCommandPanelOpen(false);
     if (staffBar) staffBar.classList.add('hidden');
-    if (portalWorkspace) portalWorkspace.classList.remove('has-staff-sidebar');
+    if (staffToggle) staffToggle.classList.add('hidden');
     if (navTabList) navTabList.classList.add('hidden');
     if (navTabStats) navTabStats.classList.add('hidden');
     if (adminMediaControls) adminMediaControls.classList.add('hidden');
@@ -135,6 +164,7 @@ function applyRolePermissionsUI() {
 }
 
 function quickFilterForStaff(filterVal) {
+  closeStaffCommandPanel();
   switchPortalTab('map');
   const statusSelect = document.getElementById('filterStatus');
   const severitySelect = document.getElementById('filterSeverity');
@@ -287,6 +317,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   applyRolePermissionsUI();
   if (typeof renderYouTubePlaylist === 'function') renderYouTubePlaylist();
+  if (typeof rebuildCombinedNewsAndRender === 'function') rebuildCombinedNewsAndRender();
   if (typeof loadRealNewsFromBackend === 'function') loadRealNewsFromBackend(false);
   if (typeof startEnvironmentNewsAutoRefresh === 'function') startEnvironmentNewsAutoRefresh();
   renderHomeRecentReports();

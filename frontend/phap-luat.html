@@ -32,6 +32,8 @@
       }
       #lawPenaltyTable {
         display: block;
+        width: 100%;
+        table-layout: fixed;
       }
       #lawPenaltyTable thead {
         display: none;
@@ -44,6 +46,7 @@
       #lawTableBody tr {
         display: grid;
         grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 0;
         overflow: hidden;
         border: 1px solid #e2e8f0;
         border-radius: 0.875rem;
@@ -52,9 +55,13 @@
       #lawTableBody td {
         display: block;
         min-width: 0;
+        grid-column: 1 / -1;
         padding: 0.75rem;
-        font-size: 0.75rem;
-        overflow-wrap: anywhere;
+        font-size: 0.8125rem;
+        line-height: 1.55;
+        white-space: normal;
+        word-break: normal;
+        overflow-wrap: break-word;
       }
       #lawTableBody td::before {
         display: block;
@@ -66,9 +73,17 @@
         text-transform: uppercase;
         content: attr(data-label);
       }
-      #lawTableBody td[data-label="Nhóm / Điều khoản"],
-      #lawTableBody td[data-label="Hành vi vi phạm"],
-      #lawTableBody td[data-label="Khắc phục / xử phạt bổ sung"],
+      #lawTableBody td[data-label="Phạt cá nhân"],
+      #lawTableBody td[data-label="Phạt tổ chức"] {
+        grid-column: span 1;
+        border-top: 1px solid #f1f5f9;
+        background: #f8fafc;
+        font-size: 0.75rem;
+        font-weight: 800;
+      }
+      #lawTableBody td[data-label="Phạt tổ chức"] {
+        border-left: 1px solid #f1f5f9;
+      }
       #lawTableBody td[colspan] {
         grid-column: 1 / -1;
       }
