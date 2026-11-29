@@ -259,7 +259,7 @@ function startEditAdminArticle(articleId, event) {
   if (titleInput) titleInput.value = target.title || '';
   if (sourceInput) sourceInput.value = target.source || 'Bản tin MT Xanh';
   if (linkInput) linkInput.value = target.link || '#';
-  if (imageInput) imageInput.value = target.image || '/images/logonienluan.jpg';
+  if (imageInput) imageInput.value = target.image || './images/logonienluan.jpg';
   if (summaryInput) summaryInput.value = target.summary || '';
 
   syncArticleFormSubmitButton();
@@ -313,7 +313,7 @@ function handleAdminAddArticleSubmit(event) {
   const title = (document.getElementById('adminNewsTitle')?.value || '').trim();
   const source = (document.getElementById('adminNewsSource')?.value || 'Bản tin MT Xanh').trim();
   const link = (document.getElementById('adminNewsLink')?.value || '#').trim();
-  const image = (document.getElementById('adminNewsImage')?.value || '/images/logonienluan.jpg').trim();
+  const image = (document.getElementById('adminNewsImage')?.value || './images/logonienluan.jpg').trim();
   const summary = (document.getElementById('adminNewsSummary')?.value || '').trim();
 
   if (!title) return;
@@ -329,7 +329,7 @@ function handleAdminAddArticleSubmit(event) {
         title,
         source,
         link: link || '#newsFeedSection',
-        image: image || '/images/logonienluan.jpg',
+        image: image || './images/logonienluan.jpg',
         summary,
         pubDate: new Date().toISOString(),
         isAdminAdded: true
@@ -341,7 +341,7 @@ function handleAdminAddArticleSubmit(event) {
       title,
       source,
       link: link || '#newsFeedSection',
-      image: image || '/images/logonienluan.jpg',
+      image: image || './images/logonienluan.jpg',
       summary,
       pubDate: new Date().toISOString(),
       isAdminAdded: true
@@ -503,7 +503,7 @@ function renderLeftColumnNews(articles) {
     <div class="news-card block bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden group">
       <a href="${a.link}" target="_blank" rel="noopener noreferrer" class="block">
         <div class="h-32 overflow-hidden bg-slate-100 relative">
-          <img src="${a.image}" alt="${a.title}" onerror="this.src='/images/logonienluan.jpg'" class="news-img w-full h-full object-cover">
+          <img src="${a.image}" alt="${a.title}" onerror="this.src='./images/logonienluan.jpg'" class="news-img w-full h-full object-cover">
           <span class="absolute top-2 left-2 px-2 py-0.5 rounded bg-eco-700/95 text-white text-[10px] font-bold">${a.source}</span>
         </div>
         <div class="p-3">
@@ -537,7 +537,7 @@ function renderHeroFeaturedNews(article) {
   heroBox.onclick = () => window.open(article.link, '_blank', 'noopener,noreferrer');
   heroBox.innerHTML = `
     <div class="relative h-64 sm:h-72 overflow-hidden bg-slate-900">
-      <img src="${article.image}" alt="${article.title}" onerror="this.src='/images/logonienluan.jpg'" class="news-img w-full h-full object-cover">
+      <img src="${article.image}" alt="${article.title}" onerror="this.src='./images/logonienluan.jpg'" class="news-img w-full h-full object-cover">
       <span class="absolute top-3.5 left-3.5 px-2.5 py-0.5 rounded-full bg-eco-700 text-white text-[10px] font-bold shadow">
         ${article.isAdminAdded ? 'Tin do Admin đăng' : 'Tiêu điểm'} • ${article.source}
       </span>
@@ -574,7 +574,7 @@ function renderSideQuickNews(articles) {
   container.innerHTML = articles.map((a, i) => `
     <div class="${i > 0 ? 'pt-2.5' : ''} flex items-start gap-2.5 group">
       <a href="${a.link}" target="_blank" rel="noopener noreferrer" class="flex items-start gap-2.5 min-w-0 flex-1">
-        <img src="${a.image}" alt="${a.title}" onerror="this.src='/images/logonienluan.jpg'"
+        <img src="${a.image}" alt="${a.title}" onerror="this.src='./images/logonienluan.jpg'"
           class="w-16 h-12 rounded-lg object-cover bg-slate-100 shrink-0">
         <div class="min-w-0 flex-1">
           <h4 class="text-xs font-bold text-slate-800 group-hover:text-eco-700 line-clamp-2 leading-snug">
@@ -617,7 +617,7 @@ function renderRealNewsGrid(keywordFilter = 'ALL', preloadedAll = null) {
       <div class="news-card bg-white rounded-2xl border border-slate-200/90 shadow-sm hover:shadow-xl transition-all overflow-hidden flex flex-col justify-between group">
         <a href="${article.link}" target="_blank" rel="noopener noreferrer" class="block">
           <div class="relative h-44 overflow-hidden bg-slate-100">
-            <img src="${article.image}" alt="${article.title}" onerror="this.src='/images/logonienluan.jpg'" class="news-img w-full h-full object-cover">
+            <img src="${article.image}" alt="${article.title}" onerror="this.src='./images/logonienluan.jpg'" class="news-img w-full h-full object-cover">
             <span class="absolute top-3 left-3 px-2.5 py-1 rounded-lg text-[10px] font-bold bg-white/95 text-eco-800 shadow-sm">
               ${article.source}
             </span>

@@ -23,14 +23,89 @@
       }
     }
   </script>
+  <style>
+    @media (max-width: 767px) {
+      input,
+      select,
+      textarea {
+        font-size: 16px !important;
+      }
+      #lawPenaltyTable {
+        display: block;
+      }
+      #lawPenaltyTable thead {
+        display: none;
+      }
+      #lawTableBody {
+        display: grid;
+        gap: 0.75rem;
+        padding: 0.75rem;
+      }
+      #lawTableBody tr {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        overflow: hidden;
+        border: 1px solid #e2e8f0;
+        border-radius: 0.875rem;
+        background: #fff;
+      }
+      #lawTableBody td {
+        display: block;
+        min-width: 0;
+        padding: 0.75rem;
+        font-size: 0.75rem;
+        overflow-wrap: anywhere;
+      }
+      #lawTableBody td::before {
+        display: block;
+        margin-bottom: 0.35rem;
+        color: #64748b;
+        font-size: 0.625rem;
+        font-weight: 700;
+        line-height: 1.25;
+        text-transform: uppercase;
+        content: attr(data-label);
+      }
+      #lawTableBody td[data-label="Nhóm / Điều khoản"],
+      #lawTableBody td[data-label="Hành vi vi phạm"],
+      #lawTableBody td[data-label="Biện pháp khắc phục"],
+      #lawTableBody td[colspan] {
+        grid-column: 1 / -1;
+      }
+      #lawTableBody td[colspan]::before {
+        content: none;
+      }
+    }
+
+    @media (max-width: 639px) {
+      #lawPageHeader .max-w-7xl {
+        flex-wrap: nowrap;
+        gap: 0.5rem;
+        padding-top: 0.6rem;
+        padding-bottom: 0.6rem;
+      }
+      #lawPageHeader h1 {
+        font-size: 0.7rem;
+        line-height: 1.25;
+      }
+      #lawPageHeader .law-header-back {
+        flex-shrink: 0;
+        white-space: nowrap;
+        font-size: 0.65rem;
+      }
+      #lawPageHeader .law-header-action {
+        display: none;
+      }
+    }
+  </style>
 </head>
 <body class="bg-[#f5f7f6] text-slate-900 min-h-screen flex flex-col font-sans antialiased">
 
   <!-- TOP BAR -->
-  <header class="bg-eco-700 text-white shadow-md sticky top-0 z-40">
+  <header id="lawPageHeader" class="bg-eco-700 text-white shadow-md sticky top-0 z-40">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
       <div class="flex items-center gap-3">
-        <a href="index.html" class="px-3 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 text-xs font-bold text-white transition-colors">
+        <a href="index.html" class="law-header-back px-3 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 text-xs font-bold text-white transition-colors">
           ← Về Trang chủ
         </a>
         <div>
@@ -40,7 +115,7 @@
       </div>
 
       <div class="flex items-center gap-2">
-        <a href="index.html#map" class="px-3.5 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-extrabold shadow transition-colors">
+        <a href="index.html#map" class="law-header-action px-3.5 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-extrabold shadow transition-colors">
           + Gửi phản ánh vi phạm
         </a>
       </div>
@@ -117,7 +192,7 @@
     <!-- BẢNG MỨC PHẠT CHI TIẾT -->
     <section class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
       <div class="overflow-x-auto">
-        <table class="w-full text-left border-collapse text-xs">
+        <table id="lawPenaltyTable" class="w-full text-left border-collapse text-xs">
           <thead>
             <tr class="bg-eco-700 text-white">
               <th class="py-3.5 px-4 w-36">Nhóm / Điều khoản</th>
@@ -195,22 +270,22 @@
 
       tbody.innerHTML = filtered.map(item => `
         <tr class="hover:bg-slate-50/90 align-top">
-          <td class="py-3.5 px-4">
+          <td data-label="Nhóm / Điều khoản" class="py-3.5 px-4">
             <span class="inline-block px-2 py-0.5 rounded-md bg-eco-50 text-eco-800 font-bold text-[11px] border border-eco-200">
               ${item.group}
             </span>
             <div class="text-[11px] font-mono text-slate-500 mt-1">${item.article}</div>
           </td>
-          <td class="py-3.5 px-4 font-semibold text-slate-800 leading-relaxed">
+          <td data-label="Hành vi vi phạm" class="py-3.5 px-4 font-semibold text-slate-800 leading-relaxed">
             ${item.behavior}
           </td>
-          <td class="py-3.5 px-4 font-extrabold text-rose-700 whitespace-nowrap">
+          <td data-label="Phạt cá nhân" class="py-3.5 px-4 font-extrabold text-rose-700 whitespace-nowrap">
             ${item.individualFine}
           </td>
-          <td class="py-3.5 px-4 font-bold text-amber-800 whitespace-nowrap">
+          <td data-label="Phạt tổ chức" class="py-3.5 px-4 font-bold text-amber-800 whitespace-nowrap">
             ${item.orgFine}
           </td>
-          <td class="py-3.5 px-4 text-slate-600 leading-relaxed">
+          <td data-label="Biện pháp khắc phục" class="py-3.5 px-4 text-slate-600 leading-relaxed">
             ${item.remedy}
           </td>
         </tr>

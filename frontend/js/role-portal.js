@@ -1,10 +1,7 @@
 // Quản lý phân quyền hiển thị tab, điều phối vai trò & chuyển chuyên mục
 const LOGO_CANDIDATES = [
-  '/images/logonienluan.jpg',
-  'http://localhost:5000/images/logonienluan.jpg',
-  'http://localhost:3000/images/logonienluan.jpg',
-  'images/logonienluan.jpg',
-  '../backend/images/logonienluan.jpg'
+  './images/logonienluan.jpg',
+  `${window.ECO_BACKEND_ORIGIN || ''}/images/logonienluan.jpg`
 ];
 
 function handleLogoError(imgEl) {

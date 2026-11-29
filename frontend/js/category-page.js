@@ -66,7 +66,7 @@ function renderCategoryPage() {
         class="bg-white rounded-2xl border border-slate-200 shadow-sm hover:shadow-md hover:border-eco-400 transition-all overflow-hidden flex flex-col justify-between group">
         <div>
           <div class="relative h-48 bg-slate-100 overflow-hidden">
-            <img src="${art.image}" alt="${art.title}" onerror="this.src='/images/logonienluan.jpg'" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300">
+            <img src="${art.image}" alt="${art.title}" onerror="this.src='./images/logonienluan.jpg'" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300">
             <span class="absolute top-3 left-3 px-2.5 py-0.5 rounded-full bg-slate-900/80 text-white text-[10px] font-bold">
               ${art.source}
             </span>
