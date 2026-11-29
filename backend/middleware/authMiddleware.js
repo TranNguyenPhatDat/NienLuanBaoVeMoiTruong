@@ -13,6 +13,12 @@ exports.verifyToken = (req, res, next) => {
     req.user = decoded; // Lưu thông tin user (id, role, full_name) vào request
     next();
   } catch (error) {
-    return res.status(403).json({ message: 'Token không hợp lệ hoặc đã hết hạn!' });
+    const expired = error.name === 'TokenExpiredError';
+    const code = expired ? 'TOKEN_EXPIRED' : 'TOKEN_INVALID';
+    const message = expired
+      ? 'Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.'
+      : 'Token không hợp lệ (chữ ký hoặc định dạng). Vui lòng đăng nhập lại.';
+    console.warn(`[auth] Bearer token rejected: ${code}`);
+    return res.status(403).json({ code, message });
   }
 };

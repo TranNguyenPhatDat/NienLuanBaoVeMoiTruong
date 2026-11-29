@@ -82,9 +82,11 @@ class ApiService {
       const data = await res.json();
       if (!res.ok) {
         const message = data.message || 'Lỗi yêu cầu API';
-        if (res.status === 403 && message === 'Token không hợp lệ hoặc đã hết hạn!') {
+        if (data.code === 'TOKEN_EXPIRED'
+          || data.code === 'TOKEN_INVALID'
+          || (res.status === 403 && message === 'Token không hợp lệ hoặc đã hết hạn!')) {
           this.logout();
-          throw new Error('Phiên đăng nhập không hợp lệ hoặc đã hết hạn. Vui lòng đăng nhập lại bằng email và mật khẩu.');
+          throw new Error(message);
         }
         throw new Error(message);
       }
