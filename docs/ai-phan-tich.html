@@ -93,7 +93,7 @@
         Chụp hoặc tải ảnh hiện trường — AI nhận diện & viết bản tin thực tế
       </h1>
       <p class="text-xs sm:text-sm text-eco-50/95 mt-1.5 leading-relaxed max-w-3xl">
-        AI tự quan sát chi tiết vật thể, rác thải, nguồn nước hay khói bụi trong bức ảnh và biên tập thành bản tin nhận định tự nhiên kèm chú thích, mức độ ô nhiễm và hướng xử lý.
+        Chỉ nhận ảnh hiện trường có dấu hiệu ô nhiễm như rác thải, nước thải hoặc khói bụi. Ảnh không liên quan hay không có dấu hiệu ô nhiễm rõ ràng sẽ bị từ chối.
       </p>
     </section>
 
@@ -123,7 +123,7 @@
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/>
             </svg>
             <span class="text-xs font-extrabold">Chọn ảnh có sẵn</span>
-            <span class="text-[10px] text-slate-500 mt-0.5">Thư viện / Ảnh báo chí</span>
+            <span class="text-[10px] text-slate-500 mt-0.5">Thư viện / Ảnh hiện trường</span>
             <input type="file" id="galleryInput" accept="image/*" onchange="onImageSelected(event)" class="hidden">
           </label>
         </div>
@@ -182,6 +182,7 @@
           <p class="text-xs font-bold text-eco-800">AI đang quan sát bức ảnh và tổng hợp bản tin hiện trường...</p>
           <p class="text-[11px] text-slate-400">Nhận diện rác thải, chất lượng nước, khói bụi và đề xuất hướng xử lý</p>
         </div>
+        <div id="actionToast" role="status" aria-live="polite" class="hidden text-xs font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-xl px-3.5 py-2"></div>
 
         <!-- Khung bài báo phân tích -->
         <article id="articleResultCard" class="hidden space-y-4">
@@ -249,8 +250,6 @@
               Lưu nháp sang Trang chủ →
             </button>
           </div>
-
-          <div id="actionToast" class="hidden text-xs font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-xl px-3.5 py-2"></div>
         </article>
       </section>
 
@@ -309,6 +308,11 @@
     function onImageSelected(event) {
       const file = event.target.files && event.target.files[0];
       if (!file) return;
+      if (!file.type.startsWith('image/')) {
+        event.target.value = '';
+        showToast('Tệp không hợp lệ. Vui lòng chọn ảnh hiện trường.', true);
+        return;
+      }
       currentImageName = file.name || 'anh-hien-truong.jpg';
 
       const reader = new FileReader();
@@ -316,11 +320,13 @@
         currentImageDataUrl = e.target.result;
         const imgEl = document.getElementById('previewImage');
         const placeholderEl = document.getElementById('previewPlaceholder');
+        imgEl.onload = () => runAnalysis();
+        imgEl.onerror = () => showToast('Không đọc được ảnh này. Vui lòng chọn ảnh khác.', true);
         imgEl.src = currentImageDataUrl;
         imgEl.classList.remove('hidden');
         placeholderEl.classList.add('hidden');
-        runAnalysis();
       };
+      reader.onerror = () => showToast('Không đọc được tệp ảnh này.', true);
       reader.readAsDataURL(file);
     }
 
@@ -350,12 +356,13 @@
       const base64Data = getCompressedBase64(imgElement);
       const prompt = [
         'Bạn là phóng viên & chuyên viên giám sát môi trường của Cổng thông tin "MT Xanh & Cuộc sống" tại TP. Cao Lãnh, Đồng Tháp.',
+        'Chỉ phân tích khi ảnh thực sự cho thấy ô nhiễm môi trường (rác thải, nước thải/nguồn nước ô nhiễm, khói bụi, đốt rác hoặc chất thải). Ảnh không liên quan, phong cảnh sạch, hoặc không có dấu hiệu ô nhiễm rõ ràng phải trả isValidPollutionImage=false và không được tạo bản phân tích.',
         'Hãy quan sát kỹ bức ảnh hiện trường này và trả về DUY NHẤT một đối tượng JSON hợp lệ (không bọc markdown ```json) với các trường sau:',
         '{',
-        '  "category": "Chọn 1 trong 3: Môi trường - Tài nguyên | Nước & Cuộc sống | Cuộc sống xanh",',
-        '  "isPolluted": true hoặc false,',
+        '  "isValidPollutionImage": true,',
+        '  "category": "Chọn 1 trong 3: Ô nhiễm rác thải | Ô nhiễm nguồn nước | Ô nhiễm khói bụi & không khí",',
         '  "severity": "Chọn 1 trong 4: Thấp | Trung bình | Nghiêm trọng | Rất nghiêm trọng",',
-        '  "score": số nguyên từ 10 đến 95 phản ánh đúng mức độ ô nhiễm thấy trong ảnh (nếu ảnh có nhiều rác thải, nước bẩn, khói bụi rõ rệt thì chấm từ 72 đến 92; nếu cảnh quan sạch đẹp nhiều cây xanh thì chấm dưới 30),',
+        '  "score": số nguyên từ 10 đến 95 phản ánh mức độ ô nhiễm thực sự nhìn thấy trong ảnh,',
         '  "headline": "Tiêu đề bài báo ngắn gọn, tự nhiên, nêu đúng hiện trạng thấy trong ảnh tại địa điểm được cung cấp",',
         '  "sapo": "Đoạn mở đầu 2 câu súc tích kiểu báo chí mô tả trực tiếp cảnh tượng trong ảnh và mức độ ảnh hưởng",',
         '  "caption": "1 câu chú thích ảnh báo chí ngắn gọn, tự nhiên mô tả đúng những gì có trong khung hình",',
@@ -378,10 +385,27 @@
 
       if (!response.ok) {
         const errText = await response.text();
+        let errorPayload = {};
+        try {
+          errorPayload = JSON.parse(errText);
+        } catch {
+          errorPayload = {};
+        }
+        if (response.status === 422 && errorPayload.code === 'INVALID_POLLUTION_IMAGE') {
+          const error = new Error(errorPayload.message || 'Ảnh không hợp lệ. Vui lòng chọn ảnh ô nhiễm môi trường.');
+          error.code = errorPayload.code;
+          throw error;
+        }
         throw new Error(`OpenRouter API ${response.status}: ${errText}`);
       }
 
-      return await response.json();
+      const result = await response.json();
+      if (result.isValidPollutionImage !== true) {
+        const error = new Error('Ảnh không hợp lệ. Vui lòng chọn ảnh có dấu hiệu ô nhiễm môi trường.');
+        error.code = 'INVALID_POLLUTION_IMAGE';
+        throw error;
+      }
+      return result;
     }
 
     function analyzeOfflineFallback(imgElement, location, extraNote) {
@@ -514,16 +538,12 @@
         const aiData = await analyzeWithOpenRouter(imgEl, location, extraNote);
         renderArticleResult(aiData, '✨ OpenAI Vision • OpenRouter');
       } catch (err) {
-        const isAuthError = err instanceof Error && /^OpenRouter API (401|403):/.test(err.message);
-        const fallbackData = analyzeOfflineFallback(imgEl, location, extraNote);
-        const modeText = isAuthError
-          ? 'Chế độ dự phòng (OpenRouter từ chối API key)'
-          : err.message.includes('OPENROUTER_API_KEY')
-          ? 'Backend chưa cấu hình OpenRouter'
-          : 'Chế độ dự phòng (AI tạm gián đoạn)';
-        renderArticleResult(fallbackData, modeText);
-        if (isAuthError) {
-          showToast('OpenRouter từ chối API key. Hãy tạo key mới, cập nhật backend/.env rồi khởi động lại backend.', true);
+        document.getElementById('loadingArticleState').classList.add('hidden');
+        if (err && err.code === 'INVALID_POLLUTION_IMAGE') {
+          showToast(err.message, true);
+        } else {
+          console.error('[OpenRouter AI Error]:', err);
+          showToast('Không thể xác thực ảnh lúc này. Hãy kết nối mạng và thử lại.', true);
         }
       } finally {
         if (btn) btn.disabled = false;

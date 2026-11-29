@@ -121,7 +121,33 @@
     .role-admin-banner {
       background: linear-gradient(90deg, #14532d 0%, #15803d 55%, #14532d 100%);
     }
-    .mag-dd-wrap:hover .mag-dd-panel,
+    .staff-command-card {
+      animation: staffCommandEnter 0.3s ease-out both;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+    }
+    .staff-command-action {
+      transition: transform 0.18s ease, box-shadow 0.18s ease, filter 0.18s ease;
+    }
+    .staff-command-action:hover {
+      transform: translateX(4px);
+      filter: brightness(1.06);
+      box-shadow: 0 8px 18px rgba(15, 23, 42, 0.18);
+    }
+    .staff-command-action:active {
+      transform: scale(0.985);
+    }
+    .home-quick-card {
+      transition: transform 0.2s ease, background-color 0.2s ease, border-color 0.2s ease;
+    }
+    .home-quick-card:hover {
+      transform: translateY(-3px);
+      background-color: rgba(255, 255, 255, 0.18);
+      border-color: rgba(255, 255, 255, 0.48);
+    }
+    @keyframes staffCommandEnter {
+      from { opacity: 0; transform: translateX(-8px); }
+      to { opacity: 1; transform: translateX(0); }
+    }
     .mag-dd-wrap.dd-open .mag-dd-panel {
       display: block !important;
     }
@@ -152,6 +178,23 @@
       #siteBrand .w-14 {
         width: 2.75rem;
         height: 2.75rem;
+      }
+    }
+    @media (min-width: 1024px) {
+      #portalWorkspace.has-staff-sidebar {
+        grid-template-columns: 16rem minmax(0, 1fr);
+      }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .staff-command-card,
+      .staff-command-action,
+      .home-quick-card {
+        animation: none;
+        transition: none;
+      }
+      .staff-command-action:hover,
+      .home-quick-card:hover {
+        transform: none;
       }
     }
   </style>
@@ -214,6 +257,10 @@
             </span>
             <span id="currentRoleBadge" class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wide bg-emerald-100 text-emerald-800 border border-emerald-200 whitespace-nowrap">
               NGƯỜI DÂN
+            </span>
+            <span id="backendStatusBadge" role="status" aria-label="Đang kiểm tra kết nối máy chủ" title="Đang kiểm tra kết nối máy chủ" class="inline-flex items-center">
+              <span id="backendStatusDot" aria-hidden="true" class="h-2.5 w-2.5 rounded-full bg-slate-400"></span>
+              <span id="backendStatusText" class="sr-only">Đang kiểm tra kết nối máy chủ</span>
             </span>
           </div>
           <div id="brandSubtitle" class="inline-block mt-0.5 px-2 py-0.5 rounded bg-eco-700 text-white text-[10px] font-bold tracking-wider uppercase">
@@ -347,10 +394,6 @@
         </button>
       </div>
 
-      <div id="backendStatusBadge" class="hidden xl:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-eco-800/90 text-[11px] text-eco-100 shrink-0">
-        <span class="flex h-2 w-2 rounded-full bg-emerald-400"></span>
-        <span>Đang kết nối...</span>
-      </div>
     </div>
   </nav>
 
@@ -372,59 +415,94 @@
     </div>
   </div>
 
-  <!-- KHUNG ĐIỀU PHỐI NHANH CHO CÔNG AN / CÁN BỘ / ADMIN -->
-  <div id="staffQuickCommandBar" class="hidden max-w-7xl w-full mx-auto px-4 sm:px-6 pt-4 no-print">
-    <div id="staffCommandCard" class="rounded-2xl p-4 text-white shadow-md flex flex-wrap items-center justify-between gap-4">
-      <div class="flex items-center gap-3">
-        <div class="w-10 h-10 rounded-xl bg-white/15 flex items-center justify-center font-extrabold text-sm shrink-0">
-          🛡️
-        </div>
-        <div>
-          <div class="flex items-center gap-2">
-            <span id="staffCommandTitle" class="font-extrabold text-sm">Bảng điều hành Cán bộ / Công an</span>
-            <span id="staffCommandUrgentCount" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-rose-500 text-white">
-              0 khẩn cấp / chờ xử lý
-            </span>
-          </div>
-          <p id="staffCommandDesc" class="text-xs text-white/85 mt-0.5">
-            Chế độ nghiệp vụ: lọc nhanh hồ sơ cần xác minh, cập nhật biên bản xử lý và đính kèm ảnh nghiệm thu.
-          </p>
-        </div>
-      </div>
-
-      <div class="flex flex-wrap items-center gap-2">
-        <button onclick="quickFilterForStaff('Khẩn cấp')" class="px-3 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold shadow">
-          🚨 Hồ sơ khẩn cấp
-        </button>
-        <button onclick="quickFilterForStaff('Chờ tiếp nhận')" class="px-3 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 text-xs font-bold shadow">
-          📥 Chờ tiếp nhận
-        </button>
-
-        <span id="adminMediaControls" class="hidden flex items-center gap-2">
-          <button onclick="openAdminMediaModal('article')" class="px-3 py-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-slate-950 text-xs font-bold shadow">
-            📰 Đăng bài báo mới
-          </button>
-          <button onclick="openAdminMediaModal('video')" class="px-3 py-1.5 rounded-xl bg-rose-500 hover:bg-rose-600 text-white text-xs font-bold shadow">
-            ▶ Thêm video YouTube
-          </button>
-        </span>
-
-        <button id="staffBtnOpenList" onclick="switchPortalTab('list')" class="px-3 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs font-semibold border border-white/20">
-          📋 Mở sổ bộ phản ánh
-        </button>
-        <button id="staffBtnOpenStats" onclick="switchPortalTab('stats')" class="hidden px-3 py-1.5 rounded-xl bg-purple-600 hover:bg-purple-700 text-white text-xs font-bold shadow">
-          📊 Xem báo cáo thống kê
-        </button>
-      </div>
-    </div>
-  </div>
-
   <main class="flex-1 max-w-7xl w-full mx-auto p-4 sm:p-6">
+    <div id="portalWorkspace" class="grid grid-cols-1 gap-5 items-start">
+      <aside id="staffQuickCommandBar" class="hidden w-full lg:sticky lg:top-4 no-print">
+        <div id="staffCommandCard" class="role-admin-banner staff-command-card rounded-2xl p-4 text-white shadow-md flex flex-col gap-3">
+          <div class="space-y-2 border-b border-white/15 pb-3">
+            <div class="text-[10px] font-bold uppercase tracking-[0.16em] text-white/70">Trung tâm điều hành</div>
+            <div class="flex flex-col gap-2">
+              <span id="staffCommandTitle" class="font-extrabold text-sm leading-snug">Bảng điều hành Cán bộ / Công an</span>
+              <span id="staffCommandUrgentCount" class="inline-flex w-fit px-2.5 py-1 rounded-full text-[10px] font-bold bg-rose-500 text-white">
+                0 hồ sơ ưu tiên / chờ xử lý
+              </span>
+            </div>
+            <p id="staffCommandDesc" class="text-xs text-white/85 leading-relaxed">
+              Lọc nhanh hồ sơ cần xác minh, cập nhật biên bản và ảnh nghiệm thu.
+            </p>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-2">
+            <button onclick="quickFilterForStaff('Khẩn cấp')" class="staff-command-action w-full px-3 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold text-left shadow-sm">
+              Hồ sơ khẩn cấp
+            </button>
+            <button onclick="quickFilterForStaff('Chờ tiếp nhận')" class="staff-command-action w-full px-3 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-bold text-left shadow-sm">
+              Hồ sơ chờ tiếp nhận
+            </button>
+
+            <span id="adminMediaControls" class="hidden flex flex-col gap-2">
+              <button onclick="openAdminMediaModal('article')" class="staff-command-action w-full px-3 py-2.5 rounded-xl bg-emerald-400 hover:bg-emerald-300 text-emerald-950 text-xs font-bold text-left shadow-sm">
+                Đăng bài báo mới
+              </button>
+              <button onclick="openAdminMediaModal('video')" class="staff-command-action w-full px-3 py-2.5 rounded-xl bg-rose-500 hover:bg-rose-400 text-white text-xs font-bold text-left shadow-sm">
+                Thêm video YouTube
+              </button>
+            </span>
+
+            <button id="staffBtnOpenList" onclick="switchPortalTab('list')" class="staff-command-action w-full px-3 py-2.5 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs font-semibold text-left border border-white/20">
+              Mở sổ bộ phản ánh
+            </button>
+            <button id="staffBtnOpenStats" onclick="switchPortalTab('stats')" class="hidden staff-command-action w-full px-3 py-2.5 rounded-xl bg-purple-500 hover:bg-purple-400 text-white text-xs font-bold text-left shadow-sm">
+              Xem báo cáo thống kê
+            </button>
+          </div>
+        </div>
+      </aside>
+
+      <div id="portalViews" class="min-w-0">
 
     <!-- ========================================================================= -->
     <!-- TAB 0: TRANG CHỦ TẠP CHÍ MÔI TRƯỜNG                                      -->
     <!-- ========================================================================= -->
     <div id="view-home" class="view-tab-content space-y-8">
+
+      <section class="relative isolate overflow-hidden rounded-3xl bg-gradient-to-br from-eco-900 via-eco-800 to-emerald-600 p-5 sm:p-7 text-white shadow-lg">
+        <div aria-hidden="true" class="absolute -right-10 -top-20 h-56 w-56 rounded-full border-[24px] border-white/10"></div>
+        <div aria-hidden="true" class="absolute right-24 -bottom-24 h-48 w-48 rounded-full bg-emerald-300/10 blur-2xl"></div>
+        <div class="relative grid gap-5 lg:grid-cols-[minmax(0,1fr)_17rem] lg:items-center">
+          <div class="max-w-2xl">
+            <span class="inline-flex px-3 py-1 rounded-full bg-white/15 text-[10px] font-bold uppercase tracking-[0.16em]">
+              Cao Lãnh · Đồng Tháp
+            </span>
+            <h1 class="mt-3 text-xl sm:text-2xl font-extrabold tracking-tight leading-snug">
+              Chung tay vì môi trường xanh, sạch và an toàn
+            </h1>
+            <p class="mt-2 text-xs sm:text-sm text-emerald-50/90 leading-relaxed">
+              Tin tức, phản ánh hiện trường và công cụ giám sát môi trường được kết nối trên cùng một cổng thông tin.
+            </p>
+            <div class="mt-4 flex flex-wrap gap-2">
+              <button type="button" onclick="window.app.openCreateModal()" class="px-4 py-2.5 rounded-xl bg-white text-eco-800 text-xs font-extrabold shadow-md hover:bg-emerald-50 transition-colors">
+                Gửi phản ánh
+              </button>
+              <button type="button" onclick="switchPortalTab('map')" class="px-4 py-2.5 rounded-xl bg-white/10 border border-white/25 text-white text-xs font-bold hover:bg-white/20 transition-colors">
+                Theo dõi bản đồ
+              </button>
+            </div>
+          </div>
+          <div class="grid grid-cols-2 gap-2.5">
+            <a href="chuyen-muc.html" class="home-quick-card min-h-28 rounded-2xl border border-white/20 bg-white/10 p-3.5 backdrop-blur-sm">
+              <span class="block text-[9px] font-bold uppercase tracking-wider text-emerald-100">Tin môi trường</span>
+              <span class="mt-2 block text-sm font-extrabold leading-snug">Cập nhật địa phương</span>
+              <span class="mt-1 block text-[10px] text-white/75">Tin báo chí và chuyên mục</span>
+            </a>
+            <a href="phap-luat.html" class="home-quick-card min-h-28 rounded-2xl border border-white/20 bg-white/10 p-3.5 backdrop-blur-sm">
+              <span class="block text-[9px] font-bold uppercase tracking-wider text-emerald-100">Tra cứu</span>
+              <span class="mt-2 block text-sm font-extrabold leading-snug">Quy định môi trường</span>
+              <span class="mt-1 block text-[10px] text-white/75">Hành vi, căn cứ và mức phạt</span>
+            </a>
+          </div>
+        </div>
+      </section>
 
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
         <div id="leftColumnNewsList" class="lg:col-span-3 space-y-4">
@@ -629,7 +707,7 @@
               Nhận Diện Ô Nhiễm & Xuất Bản Tin Hiện Trường Từ Hình Ảnh
             </h2>
             <p class="text-xs sm:text-sm text-eco-50/95 mt-1 max-w-3xl">
-              Chụp ảnh trực tiếp trên điện thoại hoặc chọn ảnh hiện trường/bài báo để AI nhận diện chi tiết, đánh giá mức độ ô nhiễm và xuất bản tin bài báo tự nhiên.
+              Chụp hoặc chọn ảnh hiện trường có dấu hiệu rác thải, nước thải hay khói bụi. AI sẽ từ chối ảnh không liên quan hoặc ảnh không thể hiện ô nhiễm môi trường.
             </p>
           </div>
           <button type="button" onclick="switchPortalTab('home')" class="px-3.5 py-2 rounded-xl bg-white/15 hover:bg-white/25 text-xs font-bold text-white transition-colors shrink-0">
@@ -681,7 +759,6 @@
                 <option value="o-nhiem-rac">Ô nhiễm rác thải / Bãi rác tự phát</option>
                 <option value="o-nhiem-nuoc">Ô nhiễm nguồn nước / Kênh rạch</option>
                 <option value="o-nhiem-khong-khi">Ô nhiễm khói bụi / Đốt rác / Mùi hôi</option>
-                <option value="song-xanh">Cảnh quan xanh / Điểm sạch đẹp</option>
               </select>
             </div>
 
@@ -718,6 +795,7 @@
             <p class="text-xs font-bold text-eco-800">AI đang quan sát bức ảnh và biên tập bản tin hiện trường...</p>
             <p class="text-[11px] text-slate-400">Nhận diện rác thải, kênh rạch, khói bụi và đề xuất hướng xử lý</p>
           </div>
+          <div id="aiActionToast" role="status" aria-live="polite" class="hidden text-xs font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-xl px-3.5 py-2"></div>
 
           <article id="aiArticleResultCard" class="hidden space-y-4">
             <div class="flex flex-wrap items-center justify-between gap-2">
@@ -777,8 +855,6 @@
                 Đưa vào form Gửi phản ánh →
               </button>
             </div>
-
-            <div id="aiActionToast" class="hidden text-xs font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-xl px-3.5 py-2"></div>
           </article>
         </section>
       </div>
@@ -1021,6 +1097,8 @@
       </div>
     </div>
 
+      </div>
+    </div>
   </main>
 
   <!-- MODAL 1: CHI TIẾT PHẢN ÁNH -->
@@ -1373,19 +1451,53 @@
       });
     }
 
+    let activeMagDropdown = null;
+
+    function closeMagDropdown() {
+      if (activeMagDropdown) {
+        activeMagDropdown.remove();
+        activeMagDropdown = null;
+      }
+      document.querySelectorAll('.mag-dd-wrap.dd-open').forEach(el => el.classList.remove('dd-open'));
+    }
+
     function toggleMagDropdown(e, btn) {
       e.preventDefault();
       e.stopPropagation();
       const wrap = btn.closest('.mag-dd-wrap');
-      const isOpen = wrap.classList.contains('dd-open');
-      document.querySelectorAll('.mag-dd-wrap.dd-open').forEach(el => el.classList.remove('dd-open'));
-      if (!isOpen) wrap.classList.add('dd-open');
+      const sourcePanel = wrap.querySelector('.mag-dd-panel');
+      const wasOpen = activeMagDropdown && activeMagDropdown.dataset.forKey === btn.textContent.trim();
+      closeMagDropdown();
+      if (wasOpen || !sourcePanel) return;
+
+      const rect = btn.getBoundingClientRect();
+      const panel = sourcePanel.cloneNode(true);
+      panel.classList.remove('hidden');
+      panel.dataset.magDropdownPortal = 'true';
+      panel.dataset.forKey = btn.textContent.trim();
+      panel.style.position = 'fixed';
+      panel.style.display = 'block';
+      panel.style.visibility = 'hidden';
+      panel.style.zIndex = '9999';
+      panel.style.minWidth = `${Math.max(180, Math.min(270, window.innerWidth - 16))}px`;
+      panel.style.maxHeight = `calc(100vh - 16px)`;
+      panel.style.overflowY = 'auto';
+      document.body.appendChild(panel);
+
+      const left = Math.max(8, Math.min(rect.left, window.innerWidth - panel.offsetWidth - 8));
+      const top = Math.max(8, Math.min(rect.bottom, window.innerHeight - panel.offsetHeight - 8));
+      panel.style.left = `${left}px`;
+      panel.style.top = `${top}px`;
+      panel.style.visibility = 'visible';
+      activeMagDropdown = panel;
     }
     document.addEventListener('click', function (e) {
-      if (!e.target.closest('.mag-dd-wrap')) {
-        document.querySelectorAll('.mag-dd-wrap.dd-open').forEach(el => el.classList.remove('dd-open'));
+      if (!e.target.closest('.mag-dd-wrap') && !e.target.closest('[data-mag-dropdown-portal]')) {
+        closeMagDropdown();
       }
     });
+    window.addEventListener('scroll', closeMagDropdown, true);
+    window.addEventListener('resize', closeMagDropdown);
 
     // AI được gọi qua backend để không đưa khóa OpenRouter vào trình duyệt.
     const AI_ANALYSIS_ENDPOINT = `${window.ECO_BACKEND_ORIGIN}/api/v1/ai/analyze-scene`;
@@ -1395,17 +1507,24 @@
     function onAiImageSelected(event) {
       const file = event.target.files && event.target.files[0];
       if (!file) return;
+      if (!file.type.startsWith('image/')) {
+        event.target.value = '';
+        showAiToast('Tệp không hợp lệ. Vui lòng chọn ảnh hiện trường.', true);
+        return;
+      }
 
       const reader = new FileReader();
       reader.onload = function (e) {
         aiCurrentImageDataUrl = e.target.result;
         const imgEl = document.getElementById('aiPreviewImage');
         const placeholderEl = document.getElementById('aiPreviewPlaceholder');
+        imgEl.onload = () => runAiSceneAnalysis();
+        imgEl.onerror = () => showAiToast('Không đọc được ảnh này. Vui lòng chọn ảnh khác.', true);
         imgEl.src = aiCurrentImageDataUrl;
         imgEl.classList.remove('hidden');
         placeholderEl.classList.add('hidden');
-        runAiSceneAnalysis();
       };
+      reader.onerror = () => showAiToast('Không đọc được tệp ảnh này.', true);
       reader.readAsDataURL(file);
     }
 
@@ -1441,15 +1560,16 @@
       const catHintMap = {
         'o-nhiem-rac': 'Người dùng gợi ý nhóm: Ô nhiễm rác thải / Bãi rác tự phát.',
         'o-nhiem-nuoc': 'Người dùng gợi ý nhóm: Ô nhiễm nguồn nước / Kênh rạch.',
-        'o-nhiem-khong-khi': 'Người dùng gợi ý nhóm: Ô nhiễm khói bụi / Đốt rác / Mùi hôi.',
-        'song-xanh': 'Người dùng gợi ý nhóm: Cảnh quan xanh / Điểm sạch đẹp.'
+        'o-nhiem-khong-khi': 'Người dùng gợi ý nhóm: Ô nhiễm khói bụi / Đốt rác / Mùi hôi.'
       };
 
       const prompt = [
         'Bạn là phóng viên & chuyên viên giám sát môi trường của Cổng thông tin "MT Xanh & Cuộc sống" tại TP. Cao Lãnh, Đồng Tháp.',
+        'Chỉ phân tích khi ảnh thực sự cho thấy ô nhiễm môi trường (rác thải, nước thải/nguồn nước ô nhiễm, khói bụi, đốt rác hoặc chất thải). Ảnh không liên quan, phong cảnh sạch, hoặc không có dấu hiệu ô nhiễm rõ ràng phải trả isValidPollutionImage=false và không được tạo bản phân tích.',
         'Hãy quan sát thật kỹ bức ảnh hiện trường này và trả về DUY NHẤT một JSON hợp lệ (không bọc ```json) với các trường:',
         '{',
-        '  "category": "Chọn 1 trong 4: Ô nhiễm rác thải | Ô nhiễm nguồn nước | Ô nhiễm khói bụi & không khí | Cảnh quan & Sống xanh",',
+        '  "isValidPollutionImage": true,',
+        '  "category": "Chọn 1 trong 3: Ô nhiễm rác thải | Ô nhiễm nguồn nước | Ô nhiễm khói bụi & không khí",',
         '  "reportType": "Chọn 1 trong 3: Rác thải tự phát | Nước thải / Kênh rạch ô nhiễm | Khói bụi / Mùi hôi",',
         '  "severity": "Chọn 1 trong 3: Thấp | Trung bình | Nghiêm trọng",',
         '  "score": số nguyên từ 10 đến 95 phản ánh đúng mức độ ô nhiễm thấy trong ảnh,',
@@ -1480,6 +1600,17 @@
         if (res.ok) break;
 
         const errText = await res.text();
+        let errorPayload = {};
+        try {
+          errorPayload = JSON.parse(errText);
+        } catch {
+          errorPayload = {};
+        }
+        if (res.status === 422 && errorPayload.code === 'INVALID_POLLUTION_IMAGE') {
+          const error = new Error(errorPayload.message || 'Ảnh không hợp lệ. Vui lòng chọn ảnh ô nhiễm môi trường.');
+          error.code = errorPayload.code;
+          throw error;
+        }
         const retryable = [429, 500, 502, 503, 504].includes(res.status)
           && !errText.includes('OPENROUTER_API_KEY');
         if (!retryable || attempt >= 2) {
@@ -1493,7 +1624,13 @@
         await new Promise(resolve => setTimeout(resolve, delay));
       }
 
-      return await res.json();
+      const result = await res.json();
+      if (result.isValidPollutionImage !== true) {
+        const error = new Error('Ảnh không hợp lệ. Vui lòng chọn ảnh có dấu hiệu ô nhiễm môi trường.');
+        error.code = 'INVALID_POLLUTION_IMAGE';
+        throw error;
+      }
+      return result;
     }
 
     function inspectSceneVisuals(imgElement) {
@@ -1690,18 +1827,12 @@
         const aiData = await analyzeSceneWithOpenRouter(imgEl, selectedCat, location);
         renderAiArticleData(aiData, location, '✨ OpenAI Vision • OpenRouter');
       } catch (err) {
-        const isAuthError = err instanceof Error && /^OpenRouter API (401|403):/.test(err.message);
-        if (isAuthError) {
-          console.error('[OpenRouter AI] Khóa bị từ chối; cần thay OPENROUTER_API_KEY trong backend/.env.');
-        } else if (err instanceof Error && /^OpenRouter API (429|500|502|503|504):/.test(err.message)) {
-          console.warn('[OpenRouter AI] Dịch vụ tạm thời không khả dụng; chuyển sang phân tích dự phòng.', err.message);
+        document.getElementById('aiLoadingArticleState').classList.add('hidden');
+        if (err && err.code === 'INVALID_POLLUTION_IMAGE') {
+          showAiToast(err.message, true);
         } else {
           console.error('[OpenRouter AI Error]:', err);
-        }
-        const fallbackData = analyzeSceneFallback(imgEl, selectedCat, location);
-        renderAiArticleData(fallbackData, location, 'Chế độ dự phòng');
-        if (isAuthError) {
-          showAiToast('OpenRouter từ chối API key. Hãy tạo key mới, cập nhật backend/.env rồi khởi động lại backend.', true);
+          showAiToast('Không thể xác thực ảnh lúc này. Hãy kết nối mạng và thử lại.', true);
         }
       } finally {
         if (submitBtn) submitBtn.disabled = false;

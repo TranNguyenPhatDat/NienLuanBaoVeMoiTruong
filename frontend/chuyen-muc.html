@@ -25,9 +25,13 @@
     }
   </script>
   <style>
-    .mag-dd-wrap:hover .mag-dd-panel,
     .mag-dd-wrap.dd-open .mag-dd-panel {
       display: block !important;
+    }
+    @media (max-width: 639px) {
+      .site-header-brand-copy {
+        max-width: calc(100vw - 6rem);
+      }
     }
   </style>
 </head>
@@ -35,20 +39,27 @@
 
   <!-- Header đồng bộ với Trang chủ -->
   <header class="bg-white border-b border-slate-200">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-4">
-      <a href="index.html" class="flex items-center gap-3">
-        <div class="w-11 h-11 rounded-full bg-eco-700 text-white flex items-center justify-center font-extrabold text-xs shadow">
-          MT
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-2.5 sm:py-3.5 flex flex-col sm:flex-row items-center justify-between gap-2 sm:gap-4">
+      <a href="index.html" class="w-full sm:w-auto flex items-center justify-center sm:justify-start gap-2.5 text-center sm:text-left">
+        <div class="relative w-12 h-12 rounded-full overflow-hidden border border-eco-200 bg-white shadow-sm shrink-0">
+          <span class="absolute inset-0 flex items-center justify-center bg-eco-700 text-white font-extrabold text-xs">MT</span>
+          <img
+            src="./images/logonienluan.jpg"
+            alt="Logo MT Xanh"
+            onload="this.previousElementSibling.classList.add('hidden')"
+            onerror="this.classList.add('hidden')"
+            class="absolute inset-0 w-full h-full object-contain"
+          >
         </div>
-        <div class="leading-tight">
-          <div class="text-xl font-extrabold text-eco-700">
+        <div class="site-header-brand-copy leading-tight">
+          <div class="text-lg sm:text-xl font-extrabold text-eco-700">
             MT XANH <span class="text-amber-500">&</span> <span class="text-rose-600">Cuộc sống</span>
           </div>
-          <div class="text-[11px] text-slate-500 font-medium">Cổng Thông Tin & Giám Sát Môi Trường Đô Thị TP. Cao Lãnh</div>
+          <div class="text-[10px] sm:text-[11px] text-slate-500 font-medium leading-snug">Cổng Thông Tin & Giám Sát Môi Trường Đô Thị TP. Cao Lãnh</div>
         </div>
       </a>
 
-      <a href="index.html" class="px-4 py-2 rounded-xl bg-eco-50 hover:bg-eco-700 text-eco-800 hover:text-white border border-eco-200 text-xs font-bold transition-colors">
+      <a href="index.html" class="self-center sm:self-auto px-4 py-2 rounded-xl bg-eco-50 hover:bg-eco-700 text-eco-800 hover:text-white border border-eco-200 text-xs font-bold transition-colors">
         ← Về Trang chủ
       </a>
     </div>
@@ -69,11 +80,11 @@
         </button>
         <div class="mag-dd-panel hidden absolute left-0 top-full pt-1 z-50 min-w-[270px]">
           <div class="bg-eco-700 border border-eco-500/40 rounded-b-xl shadow-2xl py-1.5 text-xs">
-            <a href="#cat=topic-water&sub=nuoc-doi-song" onclick="selectSubCategory('topic-water','nuoc-doi-song')" class="flex items-center justify-between px-4 py-2.5 text-eco-50 hover:bg-eco-600 hover:text-white transition-colors">
+            <a href="#cat=topic-water&sub=nuoc-doi-song" onclick="selectSubCategory('topic-water','nuoc-doi-song'); return false;" class="flex items-center justify-between px-4 py-2.5 text-eco-50 hover:bg-eco-600 hover:text-white transition-colors">
               <span>Nước & Đời sống (Cao Lãnh / Đồng Tháp)</span>
               <span>›</span>
             </a>
-            <a href="#cat=topic-water&sub=tai-nguyen-nuoc" onclick="selectSubCategory('topic-water','tai-nguyen-nuoc')" class="flex items-center justify-between px-4 py-2.5 text-eco-50 hover:bg-eco-600 hover:text-white transition-colors">
+            <a href="#cat=topic-water&sub=tai-nguyen-nuoc" onclick="selectSubCategory('topic-water','tai-nguyen-nuoc'); return false;" class="flex items-center justify-between px-4 py-2.5 text-eco-50 hover:bg-eco-600 hover:text-white transition-colors">
               <span>Tài nguyên & Nguồn nước</span>
               <span>›</span>
             </a>
@@ -89,11 +100,11 @@
         </button>
         <div class="mag-dd-panel hidden absolute left-0 top-full pt-1 z-50 min-w-[270px]">
           <div class="bg-eco-700 border border-eco-500/40 rounded-b-xl shadow-2xl py-1.5 text-xs">
-            <a href="#cat=topic-resource&sub=xu-ly-rac-cao-lanh" onclick="selectSubCategory('topic-resource','xu-ly-rac-cao-lanh')" class="flex items-center justify-between px-4 py-2.5 text-eco-50 hover:bg-eco-600 hover:text-white transition-colors">
+            <a href="#cat=topic-resource&sub=xu-ly-rac-cao-lanh" onclick="selectSubCategory('topic-resource','xu-ly-rac-cao-lanh'); return false;" class="flex items-center justify-between px-4 py-2.5 text-eco-50 hover:bg-eco-600 hover:text-white transition-colors">
               <span>Quản lý chất thải & Xử lý ô nhiễm</span>
               <span>›</span>
             </a>
-            <a href="#cat=topic-resource&sub=giam-sat-xu-phat" onclick="selectSubCategory('topic-resource','giam-sat-xu-phat')" class="flex items-center justify-between px-4 py-2.5 text-eco-50 hover:bg-eco-600 hover:text-white transition-colors">
+            <a href="#cat=topic-resource&sub=giam-sat-xu-phat" onclick="selectSubCategory('topic-resource','giam-sat-xu-phat'); return false;" class="flex items-center justify-between px-4 py-2.5 text-eco-50 hover:bg-eco-600 hover:text-white transition-colors">
               <span>Giám sát & Xử phạt vi phạm</span>
               <span>›</span>
             </a>
@@ -109,11 +120,11 @@
         </button>
         <div class="mag-dd-panel hidden absolute left-0 top-full pt-1 z-50 min-w-[270px]">
           <div class="bg-eco-700 border border-eco-500/40 rounded-b-xl shadow-2xl py-1.5 text-xs">
-            <a href="#cat=topic-green&sub=phan-loai-tai-che" onclick="selectSubCategory('topic-green','phan-loai-tai-che')" class="flex items-center justify-between px-4 py-2.5 text-eco-50 hover:bg-eco-600 hover:text-white transition-colors">
+            <a href="#cat=topic-green&sub=phan-loai-tai-che" onclick="selectSubCategory('topic-green','phan-loai-tai-che'); return false;" class="flex items-center justify-between px-4 py-2.5 text-eco-50 hover:bg-eco-600 hover:text-white transition-colors">
               <span>Đổi phế liệu & Phân loại rác tại nguồn</span>
               <span>›</span>
             </a>
-            <a href="#cat=topic-green&sub=giam-nhua-song-xanh" onclick="selectSubCategory('topic-green','giam-nhua-song-xanh')" class="flex items-center justify-between px-4 py-2.5 text-eco-50 hover:bg-eco-600 hover:text-white transition-colors">
+            <a href="#cat=topic-green&sub=giam-nhua-song-xanh" onclick="selectSubCategory('topic-green','giam-nhua-song-xanh'); return false;" class="flex items-center justify-between px-4 py-2.5 text-eco-50 hover:bg-eco-600 hover:text-white transition-colors">
               <span>Giảm nhựa dùng một lần & Sống xanh</span>
               <span>›</span>
             </a>
@@ -238,7 +249,7 @@
                 date: 'Pháp luật Môi trường',
                 url: 'https://thanhnien.vn/thai-hoa-chat-doc-vao-moi-truong-dat-nuoc-co-the-bi-xu-phat-den-50-trieu-1851481951.htm',
                 image: 'https://images.unsplash.com/photo-1542601906990-b4d3fb778b09?w=800&q=80',
-                summary: 'Nghị định 45/2022/NĐ-CP quy định chế tài nghiêm khắc đối với hành vi xả thải chất độc hại làm ô nhiễm nguồn nước mặt và nước ngầm.'
+                summary: 'Bài viết phản ánh khung xử phạt theo Nghị định 45/2022/NĐ-CP, văn bản đã hết hiệu lực từ 14/11/2026; mức hiện hành tra cứu theo Nghị định 412/2026/NĐ-CP.'
               }
             ],
             videos: [
@@ -363,20 +374,54 @@
       }
     };
 
+    let activeCatDropdown = null;
+
+    function closeCatDropdown() {
+      if (activeCatDropdown) {
+        activeCatDropdown.remove();
+        activeCatDropdown = null;
+      }
+      document.querySelectorAll('.mag-dd-wrap.dd-open').forEach(el => el.classList.remove('dd-open'));
+    }
+
     function toggleCatDropdown(e, btn) {
       e.preventDefault();
       e.stopPropagation();
       const wrap = btn.closest('.mag-dd-wrap');
-      const isOpen = wrap.classList.contains('dd-open');
-      document.querySelectorAll('.mag-dd-wrap.dd-open').forEach(el => el.classList.remove('dd-open'));
-      if (!isOpen) wrap.classList.add('dd-open');
+      const sourcePanel = wrap.querySelector('.mag-dd-panel');
+      const wasOpen = activeCatDropdown && activeCatDropdown.dataset.forKey === btn.dataset.navKey;
+      closeCatDropdown();
+      if (wasOpen || !sourcePanel) return;
+
+      const rect = btn.getBoundingClientRect();
+      const panel = sourcePanel.cloneNode(true);
+      panel.classList.remove('hidden');
+      panel.dataset.magDropdownPortal = 'true';
+      panel.dataset.forKey = btn.dataset.navKey;
+      panel.style.position = 'fixed';
+      panel.style.display = 'block';
+      panel.style.visibility = 'hidden';
+      panel.style.zIndex = '9999';
+      panel.style.minWidth = `${Math.max(180, Math.min(270, window.innerWidth - 16))}px`;
+      panel.style.maxHeight = 'calc(100vh - 16px)';
+      panel.style.overflowY = 'auto';
+      document.body.appendChild(panel);
+
+      const left = Math.max(8, Math.min(rect.left, window.innerWidth - panel.offsetWidth - 8));
+      const top = Math.max(8, Math.min(rect.bottom, window.innerHeight - panel.offsetHeight - 8));
+      panel.style.left = `${left}px`;
+      panel.style.top = `${top}px`;
+      panel.style.visibility = 'visible';
+      activeCatDropdown = panel;
     }
 
     document.addEventListener('click', function (e) {
-      if (!e.target.closest('.mag-dd-wrap')) {
-        document.querySelectorAll('.mag-dd-wrap.dd-open').forEach(el => el.classList.remove('dd-open'));
+      if (!e.target.closest('.mag-dd-wrap') && !e.target.closest('[data-mag-dropdown-portal]')) {
+        closeCatDropdown();
       }
     });
+    window.addEventListener('scroll', closeCatDropdown, true);
+    window.addEventListener('resize', closeCatDropdown);
 
     function getParams() {
       const raw = window.location.search
@@ -483,12 +528,19 @@
     }
 
     function selectSubCategory(catKey, subKey) {
-      window.location.hash = `cat=${catKey}&sub=${subKey}`;
-      document.querySelectorAll('.mag-dd-wrap.dd-open').forEach(el => el.classList.remove('dd-open'));
+      const nextHash = `#cat=${catKey}&sub=${subKey}`;
+      if (window.location.hash !== nextHash) {
+        window.history.pushState(null, '', `${window.location.pathname}${window.location.search}${nextHash}`);
+      }
+      closeCatDropdown();
       renderCategoryPage(catKey, subKey);
     }
 
     window.addEventListener('hashchange', () => {
+      const { cat, sub } = getParams();
+      renderCategoryPage(cat, sub);
+    });
+    window.addEventListener('popstate', () => {
       const { cat, sub } = getParams();
       renderCategoryPage(cat, sub);
     });

@@ -92,19 +92,15 @@ class EcoApp {
   updateBackendStatusBadge(isOnline) {
     const el = document.getElementById('backendStatusBadge');
     if (!el) return;
-    if (isOnline) {
-      el.innerHTML = `
-        <span class="flex h-2 w-2 rounded-full bg-emerald-500 animate-pulse"></span>
-        <span class="text-xs font-medium text-emerald-800">Backend SQL Server: Sẵn sàng</span>
-      `;
-      el.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-50 border border-emerald-200';
-    } else {
-      el.innerHTML = `
-        <span class="flex h-2 w-2 rounded-full bg-rose-500"></span>
-        <span class="text-xs font-medium text-rose-800">Mất kết nối máy chủ Backend</span>
-      `;
-      el.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-rose-50 border border-rose-200';
+    const dot = document.getElementById('backendStatusDot');
+    const statusText = document.getElementById('backendStatusText');
+    const statusLabel = isOnline ? 'Máy chủ đang kết nối' : 'Máy chủ đang ngoại tuyến';
+    if (dot) {
+      dot.className = `h-2.5 w-2.5 rounded-full ${isOnline ? 'bg-emerald-500' : 'bg-rose-500'}`;
     }
+    if (statusText) statusText.textContent = statusLabel;
+    el.setAttribute('aria-label', statusLabel);
+    el.title = statusLabel;
   }
 
   setupAuthUI() {

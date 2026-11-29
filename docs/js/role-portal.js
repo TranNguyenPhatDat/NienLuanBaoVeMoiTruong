@@ -49,6 +49,7 @@ function applyRolePermissionsUI() {
   const topBannerText = document.getElementById('topBannerText');
   const staffBar = document.getElementById('staffQuickCommandBar');
   const staffCard = document.getElementById('staffCommandCard');
+  const portalWorkspace = document.getElementById('portalWorkspace');
   const staffTitle = document.getElementById('staffCommandTitle');
   const staffUrgentBadge = document.getElementById('staffCommandUrgentCount');
   const officerPanel = document.getElementById('officerControlPanel');
@@ -81,7 +82,8 @@ function applyRolePermissionsUI() {
     if (subtitleEl) subtitleEl.textContent = 'Điều phối & Quản trị hệ thống MT Xanh';
     if (topBannerText) topBannerText.textContent = 'Chế độ Quản lý (Admin) — Đăng tin/video mới, Sổ bộ phản ánh & Báo cáo thống kê';
     if (staffBar) staffBar.classList.remove('hidden');
-    if (staffCard) staffCard.className = 'role-admin-banner rounded-2xl p-4 text-white shadow-md flex flex-wrap items-center justify-between gap-4';
+    if (portalWorkspace) portalWorkspace.classList.add('has-staff-sidebar');
+    if (staffCard) staffCard.className = 'role-admin-banner staff-command-card rounded-2xl p-4 text-white shadow-md flex flex-col gap-3';
     if (staffTitle) staffTitle.textContent = 'Bảng điều hành Quản lý (Admin)';
     if (navTabList) navTabList.classList.remove('hidden');
     if (navTabStats) navTabStats.classList.remove('hidden');
@@ -100,7 +102,8 @@ function applyRolePermissionsUI() {
     if (subtitleEl) subtitleEl.textContent = 'Nghiệp vụ xác minh & xử lý hiện trường';
     if (topBannerText) topBannerText.textContent = 'Chế độ Công an / Cán bộ — Xác minh hiện trường, lập biên bản & xử lý hồ sơ';
     if (staffBar) staffBar.classList.remove('hidden');
-    if (staffCard) staffCard.className = 'role-police-banner rounded-2xl p-4 text-white shadow-md flex flex-wrap items-center justify-between gap-4';
+    if (portalWorkspace) portalWorkspace.classList.add('has-staff-sidebar');
+    if (staffCard) staffCard.className = 'role-police-banner staff-command-card rounded-2xl p-4 text-white shadow-md flex flex-col gap-3';
     if (staffTitle) staffTitle.textContent = 'Bảng điều hành Công an / Cán bộ hiện trường';
     if (navTabList) navTabList.classList.remove('hidden');
     if (navTabStats) navTabStats.classList.add('hidden');
@@ -119,6 +122,7 @@ function applyRolePermissionsUI() {
     if (subtitleEl) subtitleEl.textContent = 'Giám sát Môi trường Đô thị & Cộng đồng TP. Cao Lãnh';
     if (topBannerText) topBannerText.textContent = 'Cổng Thông Tin & Giám Sát Môi Trường Đô Thị TP. Cao Lãnh';
     if (staffBar) staffBar.classList.add('hidden');
+    if (portalWorkspace) portalWorkspace.classList.remove('has-staff-sidebar');
     if (navTabList) navTabList.classList.add('hidden');
     if (navTabStats) navTabStats.classList.add('hidden');
     if (adminMediaControls) adminMediaControls.classList.add('hidden');

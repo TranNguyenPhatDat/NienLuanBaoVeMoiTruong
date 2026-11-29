@@ -68,7 +68,7 @@
       }
       #lawTableBody td[data-label="Nhóm / Điều khoản"],
       #lawTableBody td[data-label="Hành vi vi phạm"],
-      #lawTableBody td[data-label="Biện pháp khắc phục"],
+      #lawTableBody td[data-label="Khắc phục / xử phạt bổ sung"],
       #lawTableBody td[colspan] {
         grid-column: 1 / -1;
       }
@@ -78,18 +78,25 @@
     }
 
     @media (max-width: 639px) {
-      #lawPageHeader .max-w-7xl {
-        flex-wrap: nowrap;
+      #lawPageHeader .law-header-inner {
+        flex-direction: column;
         gap: 0.5rem;
         padding-top: 0.6rem;
         padding-bottom: 0.6rem;
       }
+      #lawPageHeader .law-header-brand {
+        justify-content: center;
+        text-align: center;
+      }
+      #lawPageHeader .law-header-actions {
+        width: 100%;
+        justify-content: center;
+      }
       #lawPageHeader h1 {
-        font-size: 0.7rem;
+        font-size: 0.75rem;
         line-height: 1.25;
       }
-      #lawPageHeader .law-header-back {
-        flex-shrink: 0;
+      #lawPageHeader .law-header-home {
         white-space: nowrap;
         font-size: 0.65rem;
       }
@@ -103,18 +110,19 @@
 
   <!-- TOP BAR -->
   <header id="lawPageHeader" class="bg-eco-700 text-white shadow-md sticky top-0 z-40">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
-      <div class="flex items-center gap-3">
-        <a href="index.html" class="law-header-back px-3 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 text-xs font-bold text-white transition-colors">
-          ← Về Trang chủ
-        </a>
-        <div>
+    <div class="law-header-inner max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="law-header-brand flex items-center gap-3">
+        <img src="./images/logonienluan.jpg" alt="Logo MT Xanh" class="w-10 h-10 sm:w-12 sm:h-12 rounded-full object-contain border-2 border-white/80 bg-white shrink-0">
+        <div class="law-header-copy min-w-0">
           <div class="text-[10px] uppercase tracking-wider text-eco-100 font-bold">Cổng Thông Tin MT Xanh & Cuộc Sống</div>
           <h1 class="text-sm sm:text-base font-extrabold">Tra Cứu Pháp Luật & Mức Xử Phạt Môi Trường</h1>
         </div>
       </div>
 
-      <div class="flex items-center gap-2">
+      <div class="law-header-actions flex items-center gap-2">
+        <a href="index.html" class="law-header-home px-3 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 text-xs font-bold text-white transition-colors">
+          ← Về Trang chủ
+        </a>
         <a href="index.html#map" class="law-header-action px-3.5 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-extrabold shadow transition-colors">
           + Gửi phản ánh vi phạm
         </a>
@@ -129,20 +137,21 @@
       <div class="flex flex-wrap items-center justify-between gap-4">
         <div class="max-w-3xl space-y-2">
           <div class="flex flex-wrap items-center gap-2">
-            <span class="px-2.5 py-0.5 rounded-full bg-white/20 text-[11px] font-bold">Nghị định 45/2022/NĐ-CP</span>
+            <span class="px-2.5 py-0.5 rounded-full bg-white/20 text-[11px] font-bold">Nghị định 412/2026/NĐ-CP</span>
+            <span class="px-2.5 py-0.5 rounded-full bg-amber-400/20 text-amber-200 text-[11px] font-bold">Hiệu lực 14/11/2026</span>
             <span class="px-2.5 py-0.5 rounded-full bg-amber-400/20 text-amber-200 text-[11px] font-bold">Luật Bảo vệ môi trường 2020</span>
           </div>
           <h2 class="text-xl sm:text-2xl font-extrabold">
             Bảng Tra Cứu Mức Phạt Vi Phạm Hành Chính Về Bảo Vệ Môi Trường
           </h2>
           <p class="text-xs sm:text-sm text-eco-100 leading-relaxed">
-            Tổng hợp chi tiết các hành vi vi phạm thường gặp tại khu vực đô thị, khu dân cư, kênh rạch và nơi công cộng trên địa bàn TP. Cao Lãnh, Đồng Tháp.
+            Nghị định 412/2026/NĐ-CP có hiệu lực từ 14/11/2026 và thay thế Nghị định 45/2022/NĐ-CP theo Điều 86. Dưới đây là các hành vi thường gặp tại TP. Cao Lãnh, Đồng Tháp.
           </p>
         </div>
-        <div class="bg-white/10 border border-white/20 rounded-xl p-3.5 text-xs space-y-1 shrink-0">
+        <div class="w-full sm:w-auto bg-white/10 border border-white/20 rounded-xl p-3.5 text-xs space-y-1">
           <div class="font-bold text-amber-200">Nguyên tắc áp dụng:</div>
-          <div>• Mức phạt <strong>Tổ chức</strong> = <strong>2 lần</strong> mức phạt Cá nhân.</div>
-          <div>• Kèm biện pháp buộc khắc phục hậu quả.</div>
+          <div>• Bảng ghi mức phạt <strong>cá nhân</strong>; tổ chức cùng hành vi bị phạt gấp đôi (khoản 2 Điều 6).</div>
+          <div>• Mức cụ thể phụ thuộc lưu lượng, khối lượng, mức vượt chuẩn và tình tiết của vụ việc.</div>
         </div>
       </div>
     </section>
@@ -152,7 +161,7 @@
       <div class="grid grid-cols-1 md:grid-cols-12 gap-3 items-center">
         <div class="md:col-span-6 relative">
           <input type="text" id="lawSearchInput" oninput="renderLawTable()"
-            placeholder="Nhập từ khóa hành vi: vứt rác, thuốc lá, nước thải, đốt rác, tiếng ồn, điều 25..."
+            placeholder="Tìm hành vi hoặc điều khoản: vứt rác, nước thải, tiếng ồn, Điều 25, Điều 27..."
             class="w-full pl-9 pr-3 py-2.5 text-xs rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-eco-600">
           <svg class="w-4 h-4 text-slate-400 absolute left-3 top-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
@@ -199,7 +208,7 @@
               <th class="py-3.5 px-4">Hành vi vi phạm hành chính</th>
               <th class="py-3.5 px-4 whitespace-nowrap">Phạt tiền (Cá nhân)</th>
               <th class="py-3.5 px-4 whitespace-nowrap">Phạt tiền (Tổ chức)</th>
-              <th class="py-3.5 px-4">Biện pháp khắc phục</th>
+              <th class="py-3.5 px-4">Khắc phục / xử phạt bổ sung</th>
             </tr>
           </thead>
           <tbody id="lawTableBody" class="divide-y divide-slate-200"></tbody>
@@ -222,7 +231,7 @@
   <footer class="bg-white border-t border-slate-200 py-5 mt-8 text-xs text-slate-500">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 flex flex-wrap items-center justify-between gap-2">
       <span class="font-bold text-slate-700">MT Xanh & Cuộc Sống — TP. Cao Lãnh, Đồng Tháp</span>
-      <span>Căn cứ Nghị định 45/2022/NĐ-CP của Chính phủ</span>
+      <span>Căn cứ Nghị định 412/2026/NĐ-CP; hiệu lực từ 14/11/2026 (Điều 86)</span>
     </div>
   </footer>
 
@@ -249,7 +258,7 @@
 
       const filtered = list.filter(item => {
         const matchGroup = selectedGroup === 'ALL' || item.group === selectedGroup;
-        const haystack = `${item.group} ${item.article} ${item.behavior} ${item.individualFine} ${item.remedy}`.toLowerCase();
+        const haystack = `${item.group} ${item.article} ${item.plainMeaning} ${item.behavior} ${item.individualFine} ${item.remedy} ${item.additionalPenalty || ''}`.toLowerCase();
         const matchKeyword = !keyword || haystack.includes(keyword);
         return matchGroup && matchKeyword;
       });
@@ -277,7 +286,8 @@
             <div class="text-[11px] font-mono text-slate-500 mt-1">${item.article}</div>
           </td>
           <td data-label="Hành vi vi phạm" class="py-3.5 px-4 font-semibold text-slate-800 leading-relaxed">
-            ${item.behavior}
+            <div class="text-slate-900"><strong>Nói dễ hiểu:</strong> ${item.plainMeaning}</div>
+            <div class="mt-1 font-normal text-slate-600">${item.behavior}</div>
           </td>
           <td data-label="Phạt cá nhân" class="py-3.5 px-4 font-extrabold text-rose-700 whitespace-nowrap">
             ${item.individualFine}
@@ -285,8 +295,9 @@
           <td data-label="Phạt tổ chức" class="py-3.5 px-4 font-bold text-amber-800 whitespace-nowrap">
             ${item.orgFine}
           </td>
-          <td data-label="Biện pháp khắc phục" class="py-3.5 px-4 text-slate-600 leading-relaxed">
+          <td data-label="Khắc phục / xử phạt bổ sung" class="py-3.5 px-4 text-slate-600 leading-relaxed">
             ${item.remedy}
+            ${item.additionalPenalty ? `<div class="mt-2 text-amber-800"><strong>Hình thức bổ sung:</strong> ${item.additionalPenalty}</div>` : ''}
           </td>
         </tr>
       `).join('');

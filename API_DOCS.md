@@ -368,21 +368,26 @@ Khi trả dữ liệu từ cache, phản hồi có thêm trường `cached: true
 
 **Giới hạn:** Prompt tối đa 12.000 ký tự; chuỗi Base64 tối đa khoảng 8 MB; ảnh hỗ trợ JPEG, PNG hoặc WEBP.
 
-**Phản hồi `200 OK`:**
+Backend xác minh ảnh có dấu hiệu ô nhiễm môi trường trước khi trả phân tích. Prompt yêu cầu phân tích của client không thể bỏ qua bước xác minh này.
+
+**Phản hồi `200 OK` (ảnh hợp lệ):**
 
 Kết quả được OpenRouter trả về dưới dạng JSON. Cấu trúc phụ thuộc prompt và model, ví dụ:
 
 ```json
 {
-  "loaiONhiem": "Rác thải sinh hoạt",
-  "mucDo": "Trung bình",
-  "moTaDeXuat": "Phát hiện rác thải sinh hoạt tập kết ven đường."
+  "isValidPollutionImage": true,
+  "category": "Ô nhiễm rác thải",
+  "severity": "Trung bình",
+  "headline": "Rác thải tồn đọng ven đường",
+  "observation": "Ảnh ghi nhận rác thải tập kết ven đường."
 }
 ```
 
 **Lỗi:**
 
 - `400`: Prompt, ảnh Base64 hoặc MIME type không hợp lệ.
+- `422`: Ảnh không liên quan đến ô nhiễm môi trường hoặc không có dấu hiệu ô nhiễm rõ ràng (`code: INVALID_POLLUTION_IMAGE`).
 - `502`: OpenRouter trả dữ liệu không hợp lệ hoặc không kết nối được.
 - `503`: Thiếu `OPENROUTER_API_KEY`.
 
@@ -398,6 +403,7 @@ Kết quả được OpenRouter trả về dưới dạng JSON. Cấu trúc ph�
 | `401` | Thiếu token đăng nhập |
 | `403` | Token không hợp lệ hoặc đã hết hạn |
 | `404` | Không tìm thấy tài nguyên |
+| `422` | Ảnh không phù hợp để phân tích ô nhiễm |
 | `502` | Dịch vụ AI hoặc dịch vụ báo chí trả dữ liệu lỗi |
 | `503` | Thiếu cấu hình dịch vụ bên ngoài |
 | `500` | Lỗi máy chủ hoặc cơ sở dữ liệu |
