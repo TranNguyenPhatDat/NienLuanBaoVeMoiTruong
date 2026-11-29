@@ -60,6 +60,40 @@ const INITIAL_REPORTS = [
   }
 ];
 
+const SAMPLE_LOCATIONS = [
+  'Phường 1', 'Phường 2', 'Phường 3', 'Phường 4', 'Phường 6',
+  'Phường Mỹ Phú', 'Phường Mỹ Ngãi', 'Phường Sa Rài', 'Xã Tân Thuận Đông',
+  'Xã Tân Thuận Tây', 'Xã Bình Thạnh', 'Xã Tân Hộ Cơ'
+];
+const SAMPLE_STATUSES = ['Chờ tiếp nhận', 'Đã tiếp nhận', 'Đã xác minh', 'Đang xử lý', 'Hoàn thành'];
+const SAMPLE_SEVERITIES = ['Thấp', 'Trung bình', 'Nghiêm trọng', 'Khẩn cấp'];
+
+for (let i = 3; i <= 25; i += 1) {
+  const type = INITIAL_POLLUTION_TYPES[(i - 3) % INITIAL_POLLUTION_TYPES.length];
+  const severity = SAMPLE_SEVERITIES[(i - 3) % SAMPLE_SEVERITIES.length];
+  const status = SAMPLE_STATUSES[(i - 3) % SAMPLE_STATUSES.length];
+  const location = SAMPLE_LOCATIONS[(i - 3) % SAMPLE_LOCATIONS.length];
+  INITIAL_REPORTS.push({
+    id: i,
+    citizen_id: ((i - 1) % 3) + 1,
+    citizen_name: INITIAL_USERS[((i - 1) % 3)].full_name,
+    pollution_type_id: type.id,
+    pollution_type_name: type.name,
+    title: `Điểm ô nhiễm ${type.name.toLowerCase()} tại ${location}`,
+    description: `Phản ánh mẫu ${i}: phát hiện tình trạng ô nhiễm ${type.name.toLowerCase()} cần được kiểm tra và xử lý.`,
+    severity_level: severity,
+    latitude: 10.42 + ((i - 3) % 12) * 0.001,
+    longitude: 105.63 + ((i - 3) % 10) * 0.001,
+    address_text: `${location}, TP. Cao Lãnh, Đồng Tháp`,
+    status,
+    assigned_to: status === 'Chờ tiếp nhận' ? null : (i % 2 === 0 ? 5 : 4),
+    officer_name: status === 'Chờ tiếp nhận' ? '' : (i % 2 === 0 ? 'Võ Thị Kim Oanh (Cán bộ Môi trường)' : 'Phạm Minh Tuấn (Cán bộ Đô thị)'),
+    created_at: new Date(Date.now() - (i % 20) * 86400000).toISOString(),
+    updated_at: new Date(Date.now() - (i % 10) * 86400000).toISOString(),
+    thumbnail: 'https://images.unsplash.com/photo-1530587191325-3db32d826c18?w=600'
+  });
+}
+
 class LocalDataStore {
   constructor() {
     this.storageKeyReports = 'eco_reports_vn_v1';
@@ -74,6 +108,41 @@ class LocalDataStore {
     if (!localStorage.getItem(this.storageKeyUsers)) {
       localStorage.setItem(this.storageKeyUsers, JSON.stringify(INITIAL_USERS));
     }
+  }
+
+  getReports(filter = {}) {
+    let reports = JSON.parse(localStorage.getItem(this.storageKeyReports) || '[]');
+    if (filter.status) reports = reports.filter(r => r.status === filter.status);
+    if (filter.pollution_type_id) reports = reports.filter(r => String(r.pollution_type_id) === String(filter.pollution_type_id));
+    if (filter.severity_level) reports = reports.filter(r => r.severity_level === filter.severity_level);
+    if (filter.search) {
+      const keyword = filter.search.toLowerCase();
+      reports = reports.filter(r =>
+        `${r.title || ''} ${r.address_text || ''} ${r.description || ''}`.toLowerCase().includes(keyword)
+      );
+    }
+    return reports;
+  }
+
+  getReportById(id) {
+    return this.getReports().find(r => String(r.id) === String(id)) || null;
+  }
+
+  getStats() {
+    const reports = this.getReports();
+    const byStatus = [];
+    const byType = [];
+    const statusMap = new Map();
+    const typeMap = new Map();
+
+    reports.forEach(report => {
+      statusMap.set(report.status, (statusMap.get(report.status) || 0) + 1);
+      typeMap.set(report.pollution_type_name, (typeMap.get(report.pollution_type_name) || 0) + 1);
+    });
+    statusMap.forEach((count, status) => byStatus.push({ status, count }));
+    typeMap.forEach((count, name) => byType.push({ name, count }));
+
+    return { byStatus, byType, avgResolutionHours: 18 };
   }
 
   getOfficers() {

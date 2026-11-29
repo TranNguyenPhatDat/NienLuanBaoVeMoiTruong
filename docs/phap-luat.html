@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pháp Luật & Mức Phạt Môi Trường — MT Xanh & Cuộc Sống</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['"Be Vietnam Pro"', 'system-ui', 'sans-serif'] },
+          colors: {
+            eco: {
+              50: '#f0fdf4', 100: '#dcfce7', 200: '#bbf7d0', 500: '#22c55e',
+              600: '#16a34a', 700: '#15803d', 800: '#166534', 900: '#14532d'
+            }
+          }
+        }
+      }
+    }
+  </script>
+</head>
+<body class="bg-[#f5f7f6] text-slate-900 min-h-screen flex flex-col font-sans antialiased">
+
+  <!-- TOP BAR -->
+  <header class="bg-eco-700 text-white shadow-md sticky top-0 z-40">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <a href="index.html" class="px-3 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 text-xs font-bold text-white transition-colors">
+          ← Về Trang chủ
+        </a>
+        <div>
+          <div class="text-[10px] uppercase tracking-wider text-eco-100 font-bold">Cổng Thông Tin MT Xanh & Cuộc Sống</div>
+          <h1 class="text-sm sm:text-base font-extrabold">Tra Cứu Pháp Luật & Mức Xử Phạt Môi Trường</h1>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <a href="index.html#map" class="px-3.5 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-extrabold shadow transition-colors">
+          + Gửi phản ánh vi phạm
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main class="flex-1 max-w-7xl w-full mx-auto p-4 sm:p-6 space-y-6">
+
+    <!-- BANNER GIỚI THIỆU -->
+    <section class="bg-gradient-to-r from-eco-900 via-eco-800 to-emerald-700 text-white rounded-2xl p-6 shadow-md">
+      <div class="flex flex-wrap items-center justify-between gap-4">
+        <div class="max-w-3xl space-y-2">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="px-2.5 py-0.5 rounded-full bg-white/20 text-[11px] font-bold">Nghị định 45/2022/NĐ-CP</span>
+            <span class="px-2.5 py-0.5 rounded-full bg-amber-400/20 text-amber-200 text-[11px] font-bold">Luật Bảo vệ môi trường 2020</span>
+          </div>
+          <h2 class="text-xl sm:text-2xl font-extrabold">
+            Bảng Tra Cứu Mức Phạt Vi Phạm Hành Chính Về Bảo Vệ Môi Trường
+          </h2>
+          <p class="text-xs sm:text-sm text-eco-100 leading-relaxed">
+            Tổng hợp chi tiết các hành vi vi phạm thường gặp tại khu vực đô thị, khu dân cư, kênh rạch và nơi công cộng trên địa bàn TP. Cao Lãnh, Đồng Tháp.
+          </p>
+        </div>
+        <div class="bg-white/10 border border-white/20 rounded-xl p-3.5 text-xs space-y-1 shrink-0">
+          <div class="font-bold text-amber-200">Nguyên tắc áp dụng:</div>
+          <div>• Mức phạt <strong>Tổ chức</strong> = <strong>2 lần</strong> mức phạt Cá nhân.</div>
+          <div>• Kèm biện pháp buộc khắc phục hậu quả.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- THANH TÌM KIẾM & LỌC NHÓM -->
+    <section class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm space-y-3">
+      <div class="grid grid-cols-1 md:grid-cols-12 gap-3 items-center">
+        <div class="md:col-span-6 relative">
+          <input type="text" id="lawSearchInput" oninput="renderLawTable()"
+            placeholder="Nhập từ khóa hành vi: vứt rác, thuốc lá, nước thải, đốt rác, tiếng ồn, điều 25..."
+            class="w-full pl-9 pr-3 py-2.5 text-xs rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-eco-600">
+          <svg class="w-4 h-4 text-slate-400 absolute left-3 top-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+          </svg>
+        </div>
+
+        <div class="md:col-span-6 flex flex-wrap items-center gap-1.5" id="lawGroupFilters">
+          <button type="button" data-group="ALL" onclick="selectLawGroup('ALL')" class="law-grp-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-eco-700 text-white">
+            Tất cả
+          </button>
+          <button type="button" data-group="Rác thải sinh hoạt" onclick="selectLawGroup('Rác thải sinh hoạt')" class="law-grp-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-eco-50">
+            🗑️ Rác thải
+          </button>
+          <button type="button" data-group="Nước thải & Nguồn nước" onclick="selectLawGroup('Nước thải & Nguồn nước')" class="law-grp-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-eco-50">
+            💧 Nước thải
+          </button>
+          <button type="button" data-group="Khí thải & Đốt rác" onclick="selectLawGroup('Khí thải & Đốt rác')" class="law-grp-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-eco-50">
+            💨 Khí thải & Đốt rác
+          </button>
+          <button type="button" data-group="Tiếng ồn & Độ rung" onclick="selectLawGroup('Tiếng ồn & Độ rung')" class="law-grp-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-eco-50">
+            🔊 Tiếng ồn
+          </button>
+          <button type="button" data-group="Chất thải nguy hại" onclick="selectLawGroup('Chất thải nguy hại')" class="law-grp-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-eco-50">
+            ☣️ Nguy hại
+          </button>
+        </div>
+      </div>
+
+      <div class="flex items-center justify-between text-[11px] text-slate-500 pt-1">
+        <span id="lawResultCount">Đang hiển thị 0 điều khoản</span>
+        <button type="button" onclick="window.print()" class="font-bold text-eco-700 hover:underline">
+          🖨️ In bảng tra cứu
+        </button>
+      </div>
+    </section>
+
+    <!-- BẢNG MỨC PHẠT CHI TIẾT -->
+    <section class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+      <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse text-xs">
+          <thead>
+            <tr class="bg-eco-700 text-white">
+              <th class="py-3.5 px-4 w-36">Nhóm / Điều khoản</th>
+              <th class="py-3.5 px-4">Hành vi vi phạm hành chính</th>
+              <th class="py-3.5 px-4 whitespace-nowrap">Phạt tiền (Cá nhân)</th>
+              <th class="py-3.5 px-4 whitespace-nowrap">Phạt tiền (Tổ chức)</th>
+              <th class="py-3.5 px-4">Biện pháp khắc phục</th>
+            </tr>
+          </thead>
+          <tbody id="lawTableBody" class="divide-y divide-slate-200"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- CHÂN TRANG KÊU GỌI PHẢN ÁNH -->
+    <section class="p-4 rounded-2xl bg-eco-50 border border-eco-200 flex flex-wrap items-center justify-between gap-3 text-xs">
+      <span class="text-eco-900 font-semibold">
+        Phát hiện hành vi vi phạm trên địa bàn TP. Cao Lãnh? Hãy gửi ảnh hiện trường & tọa độ GPS để cơ quan chức năng xử lý.
+      </span>
+      <a href="index.html#map" class="px-4 py-2 rounded-xl bg-eco-700 hover:bg-eco-800 text-white font-bold transition-colors">
+        + Gửi phản ánh vi phạm ngay
+      </a>
+    </section>
+
+  </main>
+
+  <footer class="bg-white border-t border-slate-200 py-5 mt-8 text-xs text-slate-500">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 flex flex-wrap items-center justify-between gap-2">
+      <span class="font-bold text-slate-700">MT Xanh & Cuộc Sống — TP. Cao Lãnh, Đồng Tháp</span>
+      <span>Căn cứ Nghị định 45/2022/NĐ-CP của Chính phủ</span>
+    </div>
+  </footer>
+
+  <script src="js/law-data.js"></script>
+  <script>
+    let selectedGroup = 'ALL';
+
+    function selectLawGroup(group) {
+      selectedGroup = group;
+      document.querySelectorAll('.law-grp-btn').forEach(btn => {
+        const isActive = btn.getAttribute('data-group') === group;
+        btn.className = isActive
+          ? 'law-grp-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-eco-700 text-white'
+          : 'law-grp-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-eco-50';
+      });
+      renderLawTable();
+    }
+
+    function renderLawTable() {
+      const list = Array.isArray(window.ECO_LAW_PENALTIES) ? window.ECO_LAW_PENALTIES : [];
+      const keyword = (document.getElementById('lawSearchInput')?.value || '').trim().toLowerCase();
+      const tbody = document.getElementById('lawTableBody');
+      const countEl = document.getElementById('lawResultCount');
+
+      const filtered = list.filter(item => {
+        const matchGroup = selectedGroup === 'ALL' || item.group === selectedGroup;
+        const haystack = `${item.group} ${item.article} ${item.behavior} ${item.individualFine} ${item.remedy}`.toLowerCase();
+        const matchKeyword = !keyword || haystack.includes(keyword);
+        return matchGroup && matchKeyword;
+      });
+
+      if (countEl) countEl.textContent = `Đang hiển thị ${filtered.length} / ${list.length} hành vi quy định`;
+
+      if (!tbody) return;
+      if (filtered.length === 0) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="5" class="py-8 text-center text-slate-400">
+              Không tìm thấy quy định phù hợp với từ khóa "${keyword}".
+            </td>
+          </tr>
+        `;
+        return;
+      }
+
+      tbody.innerHTML = filtered.map(item => `
+        <tr class="hover:bg-slate-50/90 align-top">
+          <td class="py-3.5 px-4">
+            <span class="inline-block px-2 py-0.5 rounded-md bg-eco-50 text-eco-800 font-bold text-[11px] border border-eco-200">
+              ${item.group}
+            </span>
+            <div class="text-[11px] font-mono text-slate-500 mt-1">${item.article}</div>
+          </td>
+          <td class="py-3.5 px-4 font-semibold text-slate-800 leading-relaxed">
+            ${item.behavior}
+          </td>
+          <td class="py-3.5 px-4 font-extrabold text-rose-700 whitespace-nowrap">
+            ${item.individualFine}
+          </td>
+          <td class="py-3.5 px-4 font-bold text-amber-800 whitespace-nowrap">
+            ${item.orgFine}
+          </td>
+          <td class="py-3.5 px-4 text-slate-600 leading-relaxed">
+            ${item.remedy}
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    document.addEventListener('DOMContentLoaded', renderLawTable);
+  </script>
+</body>
+</html>

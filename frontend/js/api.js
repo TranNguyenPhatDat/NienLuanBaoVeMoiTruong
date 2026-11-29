@@ -3,8 +3,10 @@
 - Giao tiếp trực tiếp với Express Backend.
  */
 
-const BACKEND_ORIGIN = window.ECO_BACKEND_ORIGIN
-  || `http://${window.location.hostname || 'localhost'}:5000`;
+const IS_GITHUB_PAGES = window.location.hostname.endsWith('github.io');
+const BACKEND_ORIGIN = IS_GITHUB_PAGES
+  ? ''
+  : (window.ECO_BACKEND_ORIGIN || `http://${window.location.hostname || 'localhost'}:5000`);
 const API_BASE_URL = `${BACKEND_ORIGIN}/api/v1`;
 window.API_CONFIG = window.API_CONFIG || { BASE_URL: API_BASE_URL };
 
@@ -42,6 +44,14 @@ class ApiService {
   }
 
   async checkHealth() {
+    if (IS_GITHUB_PAGES) {
+      this.backendAvailable = false;
+      this.hasCheckedHealth = true;
+      window.dispatchEvent(new CustomEvent('backend:status', {
+        detail: { available: false }
+      }));
+      return false;
+    }
     try {
       const controller = new AbortController();
       const timeoutId = setTimeout(() => controller.abort(), 2000);
@@ -59,6 +69,10 @@ class ApiService {
   }
 
   async request(endpoint, options = {}) {
+    if (IS_GITHUB_PAGES) {
+      this.backendAvailable = false;
+      throw new Error('Chế độ GitHub Pages sử dụng dữ liệu offline');
+    }
     const token = this.getToken();
     const headers = {
       'Content-Type': 'application/json',

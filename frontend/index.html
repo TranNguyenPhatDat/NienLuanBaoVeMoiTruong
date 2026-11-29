@@ -8,9 +8,10 @@
   <script>
     // Lưu tham chiếu fetch gốc của trình duyệt trước khi bất kỳ script nào can thiệp
     window.__NATIVE_FETCH__ = window.fetch.bind(window);
+    const isGitHubPages = window.location.hostname.endsWith('github.io');
     const backendProtocol = window.location.protocol === 'https:' ? 'https:' : 'http:';
     const backendHost = window.location.hostname || 'localhost';
-    window.ECO_BACKEND_ORIGIN = `${backendProtocol}//${backendHost}:5000`;
+    window.ECO_BACKEND_ORIGIN = isGitHubPages ? '' : `${backendProtocol}//${backendHost}:5000`;
 
     // Dùng logo SVG có sẵn nếu backend không phục vụ được ảnh.
     window.handleLogoError = function (img) {
@@ -20,10 +21,27 @@
     };
 
     window.addEventListener('DOMContentLoaded', () => {
+      const logoUrl = isGitHubPages
+        ? './images/logonienluan.jpg'
+        : `${window.ECO_BACKEND_ORIGIN}/images/logonienluan.jpg`;
       const logo = document.getElementById('brandLogoImg');
-      if (logo) logo.src = `${window.ECO_BACKEND_ORIGIN}/images/logonienluan.jpg`;
+      if (logo) logo.src = logoUrl;
+
+      const appleIcon = document.getElementById('appleTouchLogoIcon');
+      if (appleIcon) appleIcon.href = logoUrl;
+
+      const shortcutIcon = document.getElementById('shortcutLogoIcon');
+      if (shortcutIcon) shortcutIcon.href = logoUrl;
     });
   </script>
+
+  <link rel="manifest" href="./manifest.json">
+  <meta name="theme-color" content="#15803d">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="MT Xanh">
+  <link id="appleTouchLogoIcon" rel="apple-touch-icon" href="./images/logonienluan.jpg">
+  <link id="shortcutLogoIcon" rel="icon" type="image/jpeg" href="./images/logonienluan.jpg">
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -151,7 +169,7 @@
           </svg>
           <img
             id="brandLogoImg"
-            data-src="/images/logonienluan.jpg"
+            data-src="./images/logonienluan.jpg"
             onload="this.classList.remove('hidden'); document.getElementById('svgFallbackLogo').classList.add('hidden');"
             onerror="handleLogoError(this)"
             alt="Logo MT Xanh"
@@ -1274,6 +1292,12 @@
   <canvas id="aiSceneCanvas" class="hidden"></canvas>
 
   <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./service-worker.js').catch(() => {});
+      });
+    }
+
     function toggleMagDropdown(e, btn) {
       e.preventDefault();
       e.stopPropagation();
