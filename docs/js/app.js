@@ -7,6 +7,9 @@ class EcoApp {
   constructor() {
     this.currentTab = 'map';
     this.reports = [];
+    this.myReports = [];
+    this.myReportsRefreshTimer = null;
+    this.myReportsLoaded = false;
     this.currentReportDetail = null;
     this.currentUser = window.apiService.getCurrentUser();
     this.filters = {
@@ -33,6 +36,7 @@ class EcoApp {
 
     // Tải dữ liệu ban đầu từ SQL Server
     await this.refreshData();
+    this.updateMyReportsPolling();
 
     // Kiểm tra tab trên URL hash
     const hash = window.location.hash.replace('#', '');
@@ -52,12 +56,35 @@ class EcoApp {
 
     // Lắng nghe sự kiện đăng nhập / đăng xuất
     window.addEventListener('auth:change', (e) => {
+      const previousUserId = this.currentUser && this.currentUser.id;
       this.currentUser = e.detail.user;
+      if (String(previousUserId || '') !== String(this.currentUser?.id || '')) {
+        this.myReports = [];
+        this.myReportsLoaded = false;
+      }
       this.setupAuthUI();
+      this.updateMyReportsPolling();
       if (this.currentReportDetail) {
         this.renderOfficerControlPanel(this.currentReportDetail);
       }
     });
+
+    const myReportsButton = document.getElementById('myReportsButton');
+    if (myReportsButton) {
+      myReportsButton.addEventListener('click', () => this.openMyReports());
+    }
+
+    const myReportsList = document.getElementById('myReportsList');
+    if (myReportsList) {
+      myReportsList.addEventListener('click', (event) => {
+        const button = event.target.closest('[data-report-id]');
+        if (!button) return;
+        const reportId = Number(button.dataset.reportId);
+        if (!Number.isSafeInteger(reportId) || reportId < 1) return;
+        this.closeMyReports();
+        this.openReportDetail(reportId);
+      });
+    }
 
     window.addEventListener('backend:status', (e) => {
       this.updateBackendStatusBadge(e.detail.available);
@@ -107,6 +134,10 @@ class EcoApp {
     const userContainer = document.getElementById('userNavContainer');
     const guestContainer = document.getElementById('guestNavContainer');
     const currentRoleBadge = document.getElementById('currentRoleBadge');
+    const myReportsButton = document.getElementById('myReportsButton');
+    const isCitizen = this.currentUser && this.currentUser.role === 'Người dân';
+
+    if (myReportsButton) myReportsButton.classList.toggle('hidden', !isCitizen);
 
     if (this.currentUser) {
       if (userContainer) userContainer.classList.remove('hidden');
@@ -139,6 +170,189 @@ class EcoApp {
         currentRoleBadge.className = 'px-2 py-0.5 rounded text-xs font-bold bg-slate-100 text-slate-600';
       }
     }
+  }
+
+  getMyReportsSeenState() {
+    const key = `eco_my_reports_seen_${this.currentUser.id}`;
+    try {
+      const state = JSON.parse(localStorage.getItem(key) || '{}');
+      return state && typeof state === 'object' && !Array.isArray(state) ? state : {};
+    } catch (error) {
+      console.error('Không đọc được trạng thái đã xem phản ánh.', error);
+      return {};
+    }
+  }
+
+  updateMyReportsBadge() {
+    const badge = document.getElementById('myReportsUnreadBadge');
+    const button = document.getElementById('myReportsButton');
+    if (!badge || !button || !this.currentUser || this.currentUser.role !== 'Người dân') return;
+
+    const seen = this.getMyReportsSeenState();
+    const unreadCount = this.myReports.filter(report =>
+      Number(report.latest_log_id || 0) > Number(seen[report.id] || 0)
+    ).length;
+
+    badge.textContent = unreadCount > 9 ? '9+' : String(unreadCount);
+    badge.classList.toggle('hidden', unreadCount === 0);
+    button.setAttribute('aria-label', unreadCount
+      ? `Phản ánh của tôi, ${unreadCount} cập nhật chưa xem`
+      : 'Phản ánh của tôi');
+  }
+
+  updateMyReportsPolling() {
+    if (this.myReportsRefreshTimer) {
+      clearInterval(this.myReportsRefreshTimer);
+      this.myReportsRefreshTimer = null;
+    }
+
+    if (!this.currentUser || this.currentUser.role !== 'Người dân') {
+      this.myReports = [];
+      this.myReportsLoaded = false;
+      this.updateMyReportsBadge();
+      return;
+    }
+
+    this.refreshMyReports().catch(error => {
+      console.error('Không tải được phản ánh của người dân.', error);
+    });
+    this.myReportsRefreshTimer = setInterval(() => {
+      this.refreshMyReports({ notify: true }).catch(error => {
+        console.error('Không làm mới được thông báo phản ánh.', error);
+      });
+    }, 60000);
+  }
+
+  async refreshMyReports({ notify = false } = {}) {
+    if (!this.currentUser || this.currentUser.role !== 'Người dân') return;
+
+    const previousLogIds = new Map(this.myReports.map(report => [
+      Number(report.id),
+      Number(report.latest_log_id || 0)
+    ]));
+    const reports = await window.apiService.getMyReports();
+    const newUpdates = this.myReportsLoaded
+      ? reports.filter(report => Number(report.latest_log_id || 0) > (previousLogIds.get(Number(report.id)) || 0))
+      : [];
+
+    this.myReports = reports;
+    this.myReportsLoaded = true;
+    this.updateMyReportsBadge();
+
+    if (notify && newUpdates.length > 0) {
+      this.showToast(
+        newUpdates.length === 1
+          ? `Cán bộ vừa cập nhật phản ánh #${newUpdates[0].id} của bạn`
+          : `Có ${newUpdates.length} phản ánh của bạn vừa được cập nhật`,
+        'info'
+      );
+    }
+
+    const modal = document.getElementById('myReportsModal');
+    if (modal && !modal.classList.contains('hidden')) this.renderMyReportsList();
+  }
+
+  renderMyReportsList() {
+    const container = document.getElementById('myReportsList');
+    if (!container) return;
+
+    if (this.myReports.length === 0) {
+      container.innerHTML = `
+        <div class="p-8 text-center rounded-xl border border-dashed border-slate-300 bg-slate-50">
+          <p class="font-semibold text-slate-700">Bạn chưa gửi phản ánh nào</p>
+          <p class="mt-1 text-xs text-slate-500">Các phản ánh bạn gửi sẽ xuất hiện tại đây để theo dõi.</p>
+        </div>
+      `;
+      return;
+    }
+
+    const escapeHtml = value => String(value ?? '').replace(/[&<>"']/g, char => ({
+      '&': '&amp;',
+      '<': '&lt;',
+      '>': '&gt;',
+      '"': '&quot;',
+      "'": '&#39;'
+    })[char]);
+    const formatDate = value => {
+      if (!value) return 'Chưa ghi nhận';
+      const date = new Date(value);
+      return Number.isNaN(date.getTime()) ? 'Không xác định' : date.toLocaleString('vi-VN');
+    };
+    const seen = this.getMyReportsSeenState();
+
+    container.innerHTML = this.myReports.map(report => {
+      const reportId = Number(report.id);
+      const status = window.mapController.getStatusText(report.status);
+      const statusClass = window.mapController.getStatusBadgeClass(report.status);
+      const unread = Number(report.latest_log_id || 0) > Number(seen[report.id] || 0);
+      return `
+        <article class="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+          <div class="flex flex-wrap items-start justify-between gap-2">
+            <div class="min-w-0">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="font-mono text-[11px] font-bold text-slate-500">#${reportId}</span>
+                <span class="rounded-full px-2.5 py-1 text-[11px] font-semibold ${statusClass}">${escapeHtml(status)}</span>
+                ${unread ? '<span class="rounded-full bg-amber-100 px-2 py-1 text-[10px] font-bold text-amber-800">Cập nhật mới</span>' : ''}
+              </div>
+              <h3 class="mt-2 font-bold text-slate-900">${escapeHtml(report.title)}</h3>
+              <p class="mt-1 text-xs text-slate-500">${escapeHtml(report.pollution_type_name || 'Khác')} · ${escapeHtml(report.address_text || 'Chưa có địa chỉ')}</p>
+            </div>
+            <button type="button" data-report-id="${reportId}" class="shrink-0 rounded-lg border border-eco-200 bg-eco-50 px-3 py-2 text-xs font-bold text-eco-800 hover:bg-eco-100">
+              Xem chi tiết
+            </button>
+          </div>
+          <div class="mt-3 grid gap-2 border-t border-slate-100 pt-3 text-xs sm:grid-cols-2">
+            <p class="text-slate-600"><strong class="text-slate-800">Đã gửi:</strong> ${escapeHtml(formatDate(report.created_at))}</p>
+            <p class="text-slate-600"><strong class="text-slate-800">Tiếp nhận:</strong> ${report.accepted_at
+              ? escapeHtml(formatDate(report.accepted_at))
+              : 'Đang chờ cán bộ tiếp nhận'}</p>
+          </div>
+          ${report.latest_log_id ? `
+            <div class="mt-3 rounded-lg bg-emerald-50/70 p-3 text-xs text-slate-700">
+              <p><strong>Cập nhật gần nhất:</strong> ${escapeHtml(formatDate(report.latest_update_at))}${report.latest_updated_by ? ` · ${escapeHtml(report.latest_updated_by)}` : ''}</p>
+              ${report.latest_note ? `<p class="mt-1 leading-relaxed">${escapeHtml(report.latest_note)}</p>` : ''}
+            </div>
+          ` : ''}
+        </article>
+      `;
+    }).join('');
+  }
+
+  async openMyReports() {
+    if (!this.currentUser || this.currentUser.role !== 'Người dân') {
+      this.showToast('Đăng nhập bằng tài khoản người dân để xem phản ánh của bạn.', 'warning');
+      return;
+    }
+
+    const modal = document.getElementById('myReportsModal');
+    const container = document.getElementById('myReportsList');
+    if (!modal || !container) return;
+    modal.classList.remove('hidden');
+    container.innerHTML = '<p class="p-6 text-center text-sm text-slate-500">Đang tải phản ánh...</p>';
+
+    try {
+      await this.refreshMyReports();
+      const seen = this.getMyReportsSeenState();
+      this.myReports.forEach(report => {
+        if (report.latest_log_id) seen[report.id] = Number(report.latest_log_id);
+      });
+      try {
+        localStorage.setItem(`eco_my_reports_seen_${this.currentUser.id}`, JSON.stringify(seen));
+      } catch (error) {
+        console.error('Không lưu được trạng thái đã xem phản ánh.', error);
+        this.showToast('Không thể lưu trạng thái thông báo đã xem trên thiết bị này.', 'warning');
+      }
+      this.updateMyReportsBadge();
+      this.renderMyReportsList();
+    } catch (error) {
+      container.textContent = 'Không thể tải phản ánh của bạn. Vui lòng thử lại.';
+      this.showToast(error.message || 'Không thể tải phản ánh của bạn', 'error');
+    }
+  }
+
+  closeMyReports() {
+    const modal = document.getElementById('myReportsModal');
+    if (modal) modal.classList.add('hidden');
   }
 
   renderFilterPollutionTypes() {

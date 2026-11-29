@@ -74,6 +74,61 @@ exports.getAllReports = async (req, res) => {
   }
 };
 
+exports.getMyReports = async (req, res) => {
+  try {
+    const pool = await poolPromise;
+    const result = await pool.request()
+      .input('citizen_id', sql.Int, req.user.id)
+      .query(`
+        SELECT
+          p.ma_phan_anh AS id,
+          p.tieu_de AS title,
+          p.mo_ta AS description,
+          p.muc_do AS severity_level,
+          p.dia_chi AS address_text,
+          p.trang_thai AS status,
+          p.ngay_tao AS created_at,
+          p.ngay_cap_nhat AS updated_at,
+          l.ten_loai AS pollution_type_name,
+          accepted.accepted_at,
+          latest.ma_nhat_ky AS latest_log_id,
+          latest.ngay_tao AS latest_update_at,
+          latest.trang_thai_moi AS latest_status,
+          latest.ghi_chu AS latest_note,
+          latest.updated_by_name AS latest_updated_by
+        FROM PhanAnh p
+        LEFT JOIN LoaiONhiem l ON p.ma_loai = l.ma_loai
+        OUTER APPLY (
+          SELECT TOP (1) nk.ngay_tao AS accepted_at
+          FROM NhatKyXuLy nk
+          WHERE nk.ma_phan_anh = p.ma_phan_anh
+            AND nk.trang_thai_moi IN (
+              N'Đã tiếp nhận', N'Đã xác minh', N'Đang xử lý', N'Hoàn thành', N'Từ chối'
+            )
+          ORDER BY nk.ngay_tao ASC, nk.ma_nhat_ky ASC
+        ) accepted
+        OUTER APPLY (
+          SELECT TOP (1)
+            nk.ma_nhat_ky,
+            nk.ngay_tao,
+            nk.trang_thai_moi,
+            nk.ghi_chu,
+            nd.ho_ten AS updated_by_name
+          FROM NhatKyXuLy nk
+          LEFT JOIN NguoiDung nd ON nk.ma_nguoi_cap_nhat = nd.ma_nguoi_dung
+          WHERE nk.ma_phan_anh = p.ma_phan_anh
+          ORDER BY nk.ma_nhat_ky DESC
+        ) latest
+        WHERE p.ma_nguoi_dan = @citizen_id
+        ORDER BY p.ngay_tao DESC
+      `);
+
+    res.json(result.recordset);
+  } catch (err) {
+    res.status(500).json({ message: 'Lỗi lấy phản ánh của tài khoản', error: err.message });
+  }
+};
+
 exports.getReportById = async (req, res) => {
   try {
     const id = parseInt(req.params.id);

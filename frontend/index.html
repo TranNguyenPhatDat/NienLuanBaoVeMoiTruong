@@ -354,6 +354,10 @@
             <div id="userNavName" class="text-xs font-bold text-slate-800 whitespace-nowrap">Người dùng</div>
             <div id="userNavRole" class="text-[10px] text-eco-700 font-semibold whitespace-nowrap">Vai trò</div>
           </div>
+          <button id="myReportsButton" type="button" class="hidden relative rounded-lg border border-eco-200 bg-eco-50 px-3 py-2 text-[11px] font-bold text-eco-800 hover:bg-eco-100 whitespace-nowrap" aria-label="Phản ánh của tôi">
+            Phản ánh của tôi
+            <span id="myReportsUnreadBadge" class="hidden absolute -right-1.5 -top-1.5 min-w-5 rounded-full bg-rose-600 px-1.5 py-0.5 text-[9px] font-extrabold text-white shadow">0</span>
+          </button>
           <button onclick="window.app.logout()" title="Đăng xuất" class="p-2 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition-colors">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/>
@@ -1275,6 +1279,29 @@
 
       <div class="p-3 bg-slate-50 border-t border-slate-200 text-right">
         <button onclick="window.app.closeReportDetail()" class="px-4 py-1.5 rounded-lg border border-slate-300 text-xs font-semibold text-slate-600 hover:bg-slate-100">
+          Đóng
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: PHẢN ÁNH CỦA TÔI -->
+  <div id="myReportsModal" class="fixed inset-0 z-50 hidden overflow-y-auto bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="modal-pop bg-white rounded-2xl max-w-3xl w-full max-h-[90vh] flex flex-col shadow-2xl border border-slate-200 overflow-hidden">
+      <div class="p-4 sm:p-5 border-b border-slate-200 flex items-center justify-between bg-eco-50">
+        <div>
+          <h2 class="text-base font-bold text-eco-900">Phản ánh của tôi</h2>
+          <p class="mt-1 text-xs text-eco-700">Theo dõi thời gian gửi, tiếp nhận và tiến độ xử lý.</p>
+        </div>
+        <button type="button" onclick="window.app.closeMyReports()" aria-label="Đóng phản ánh của tôi" class="text-slate-400 hover:text-slate-600 p-1.5 rounded-lg hover:bg-white/70">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+          </svg>
+        </button>
+      </div>
+      <div id="myReportsList" class="p-4 sm:p-5 overflow-y-auto flex-1 space-y-3" aria-live="polite"></div>
+      <div class="p-3 bg-slate-50 border-t border-slate-200 text-right">
+        <button type="button" onclick="window.app.closeMyReports()" class="px-4 py-1.5 rounded-lg border border-slate-300 text-xs font-semibold text-slate-600 hover:bg-slate-100">
           Đóng
         </button>
       </div>

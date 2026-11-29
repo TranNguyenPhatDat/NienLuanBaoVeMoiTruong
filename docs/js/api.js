@@ -134,6 +134,10 @@ class ApiService {
     }
   }
 
+  async getMyReports() {
+    return await this.request('/reports/mine');
+  }
+
   async getStats() {
     try {
       return await this.request('/reports/stats');
