@@ -68,10 +68,13 @@ class ApiService {
 
     try {
       const controller = new AbortController();
-      const timeoutId = setTimeout(() => controller.abort(), 3500);
+      const timeoutMs = Number(options.timeoutMs) || 3500;
+      const timeoutId = setTimeout(() => controller.abort(), timeoutMs);
+      const fetchOptions = { ...options };
+      delete fetchOptions.timeoutMs;
 
       const res = await fetch(`${API_BASE_URL}${endpoint}`, {
-        ...options,
+        ...fetchOptions,
         headers,
         signal: controller.signal
       });
@@ -79,7 +82,16 @@ class ApiService {
 
       this.backendAvailable = true;
 
-      const data = await res.json();
+      const responseText = await res.text();
+      let data;
+      try {
+        data = responseText ? JSON.parse(responseText) : {};
+      } catch {
+        if (!res.ok) {
+          throw new Error(`Máy chủ phản hồi HTTP ${res.status} thay vì dữ liệu JSON. Hãy khởi động lại backend.`);
+        }
+        throw new Error('Máy chủ trả về dữ liệu không hợp lệ.');
+      }
       if (!res.ok) {
         const message = data.message || 'Lỗi yêu cầu API';
         if (data.code === 'TOKEN_EXPIRED'
@@ -173,6 +185,32 @@ class ApiService {
     return await this.request(`/reports/${id}/status`, {
       method: 'PATCH',
       body: JSON.stringify(updateData)
+    });
+  }
+
+  async submitFeedback(data) {
+    return await this.request('/feedback', {
+      method: 'POST',
+      body: JSON.stringify(data)
+    });
+  }
+
+  async chatWithAi(message, history = []) {
+    return await this.request('/ai/chat', {
+      method: 'POST',
+      timeoutMs: 65000,
+      body: JSON.stringify({ message, history })
+    });
+  }
+
+  async getFeedbackInbox() {
+    return await this.request('/feedback');
+  }
+
+  async updateFeedbackStatus(id, status, processNote = '') {
+    return await this.request(`/feedback/${id}/status`, {
+      method: 'PATCH',
+      body: JSON.stringify({ status, processNote })
     });
   }
 

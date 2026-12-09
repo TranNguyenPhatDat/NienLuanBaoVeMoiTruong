@@ -447,6 +447,10 @@
           <span class="hidden sm:inline-block">✨ AI Phân tích ảnh</span>
         </button>
 
+        <button type="button" onclick="window.app.openFeedbackModal()" class="nav-item-btn px-3 py-1.5 rounded-lg text-xs font-bold text-sky-100 bg-sky-500/20 hover:bg-eco-600 transition-all whitespace-nowrap">
+          💬 Chat AI & Góp ý
+        </button>
+
         <a href="phap-luat.html" class="nav-item-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-eco-50 hover:bg-eco-600 transition-all whitespace-nowrap">
           <span class="sm:hidden">⚖️ Pháp luật</span>
           <span class="hidden sm:inline-block">Pháp luật & Mức phạt</span>
@@ -1184,6 +1188,81 @@
     </div>
   </main>
 
+  <!-- MODAL: GÓP Ý & HÒM THƯ -->
+  <div id="feedbackModal" class="fixed inset-0 z-[60] hidden overflow-y-auto bg-slate-900/60 backdrop-blur-sm flex items-end md:items-center justify-center p-0 md:p-4">
+    <div class="modal-pop bg-white rounded-t-3xl md:rounded-2xl max-w-2xl w-full max-h-[92vh] md:max-h-[88vh] flex flex-col shadow-2xl border border-slate-200 overflow-hidden">
+      <div class="p-4 sm:p-5 border-b border-slate-200 flex items-center justify-between bg-sky-50">
+        <div>
+          <div class="flex items-center gap-2">
+            <h3 class="text-base font-bold text-sky-950">Góp ý & Hòm thư</h3>
+            <span class="px-2 py-0.5 rounded-full bg-sky-600 text-white text-[10px] font-bold">AI hỗ trợ</span>
+          </div>
+          <p class="mt-1 text-xs text-sky-700">Gửi ý kiến; AI sẽ phân loại và gợi ý phản hồi ngay.</p>
+        </div>
+        <button type="button" onclick="window.app.closeFeedbackModal()" aria-label="Đóng hòm thư góp ý" class="text-slate-400 hover:text-slate-600 p-1.5 rounded-lg hover:bg-white/80">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <div class="overflow-y-auto flex-1 p-4 sm:p-5 space-y-4">
+        <section class="space-y-3" aria-label="Chat với AI MT Xanh">
+          <div id="feedbackChatMessages" class="h-72 sm:h-80 overflow-y-auto rounded-2xl border border-sky-100 bg-white p-3 space-y-3" aria-live="polite"></div>
+          <div class="flex gap-2 overflow-x-auto pb-1 no-scrollbar">
+            <button type="button" onclick="document.getElementById('feedbackChatInput').value='Hôm nay thời tiết Cao Lãnh thế nào?'; document.getElementById('feedbackChatForm').requestSubmit()" class="shrink-0 px-3 py-2 rounded-full bg-sky-50 border border-sky-200 text-[11px] font-bold text-sky-700">🌦 Hôm nay thời tiết</button>
+            <button type="button" onclick="document.getElementById('feedbackChatInput').value='Hướng dẫn tôi phân loại rác tại nguồn'; document.getElementById('feedbackChatForm').requestSubmit()" class="shrink-0 px-3 py-2 rounded-full bg-eco-50 border border-eco-200 text-[11px] font-bold text-eco-700">♻️ Phân loại rác</button>
+            <button type="button" onclick="document.getElementById('feedbackChatInput').value='Tôi nên làm gì khi phát hiện đốt rác'; document.getElementById('feedbackChatForm').requestSubmit()" class="shrink-0 px-3 py-2 rounded-full bg-amber-50 border border-amber-200 text-[11px] font-bold text-amber-700">🔥 Khi phát hiện đốt rác</button>
+          </div>
+          <form id="feedbackChatForm" onsubmit="window.app.handleFeedbackChatSubmit(event)" class="flex gap-2">
+            <input id="feedbackChatInput" type="text" maxlength="4000" autocomplete="off" class="flex-1 px-3.5 py-3 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-sky-500 text-sm" placeholder="Hỏi AI... ví dụ: hôm nay thời tiết Cao Lãnh thế nào?">
+            <button type="submit" aria-label="Gửi tin nhắn" class="w-12 h-12 shrink-0 rounded-xl bg-sky-600 hover:bg-sky-700 text-white flex items-center justify-center shadow-lg shadow-sky-600/20 active:scale-95 transition-transform">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"/></svg>
+            </button>
+          </form>
+        </section>
+
+        <form id="feedbackForm" onsubmit="window.app.handleFeedbackSubmit(event)" class="space-y-3">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label for="feedbackName" class="block text-xs font-semibold text-slate-700 mb-1">Họ tên <span class="text-slate-400">(không bắt buộc)</span></label>
+              <input id="feedbackName" type="text" maxlength="100" autocomplete="name" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-sky-500 text-sm" placeholder="Tên của bạn">
+            </div>
+            <div>
+              <label for="feedbackEmail" class="block text-xs font-semibold text-slate-700 mb-1">Email <span class="text-slate-400">(không bắt buộc)</span></label>
+              <input id="feedbackEmail" type="email" maxlength="100" autocomplete="email" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-sky-500 text-sm" placeholder="email@example.com">
+            </div>
+          </div>
+          <div>
+            <label for="feedbackSubject" class="block text-xs font-semibold text-slate-700 mb-1">Chủ đề <span class="text-rose-500">*</span></label>
+            <input id="feedbackSubject" type="text" required maxlength="200" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-sky-500 text-sm" placeholder="Ví dụ: Góp ý giao diện bản đồ">
+          </div>
+          <div>
+            <label for="feedbackMessage" class="block text-xs font-semibold text-slate-700 mb-1">Nội dung góp ý <span class="text-rose-500">*</span></label>
+            <textarea id="feedbackMessage" required minlength="10" maxlength="5000" rows="5" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-sky-500 text-sm resize-none" placeholder="Chia sẻ chi tiết ý kiến hoặc đề xuất của bạn..."></textarea>
+          </div>
+          <button id="feedbackSubmitButton" type="submit" class="w-full px-4 py-3 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-sm font-bold shadow-lg shadow-sky-600/20 active:scale-[0.99] transition-transform">
+            Gửi góp ý
+          </button>
+        </form>
+
+        <div id="feedbackAiResult" class="hidden rounded-2xl border border-sky-200 bg-sky-50 p-4">
+          <div class="flex items-center gap-2 text-sky-800 font-bold text-sm">
+            <span>✨</span><span>Trả lời tóm tắt từ AI</span>
+          </div>
+          <p id="feedbackAiSummary" class="mt-2 text-xs text-slate-700 leading-relaxed"></p>
+          <p id="feedbackAiReply" class="mt-2 rounded-xl bg-white border border-sky-100 p-3 text-xs text-sky-900 leading-relaxed"></p>
+        </div>
+
+        <div id="feedbackInboxPanel" class="hidden border-t border-slate-200 pt-4">
+          <div class="flex items-center justify-between gap-3 mb-3">
+            <h4 class="text-sm font-bold text-slate-900">Hòm thư quản trị</h4>
+            <button type="button" onclick="window.app.loadFeedbackInbox()" class="text-xs font-bold text-sky-700 hover:text-sky-900">Làm mới</button>
+          </div>
+          <div id="feedbackInboxList" class="space-y-3"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- MODAL 1: CHI TIẾT PHẢN ÁNH -->
   <div id="reportDetailModal" class="fixed inset-0 z-50 hidden overflow-y-auto bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="modal-pop bg-white rounded-2xl max-w-3xl w-full max-h-[90vh] flex flex-col shadow-2xl border border-slate-200 overflow-hidden">
@@ -1493,7 +1572,7 @@
   <div id="toastContainer"></div>
 
   <div class="mobile-app-bar md:hidden fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur-md border-t border-slate-200 shadow-[0_-4px_16px_rgba(15,23,42,0.08)] px-2 py-1.5 no-print" role="navigation" aria-label="Điều hướng nhanh">
-    <div class="grid grid-cols-5 items-center text-[10px] font-bold text-slate-600">
+    <div class="grid grid-cols-6 items-center text-[10px] font-bold text-slate-600">
       <button type="button" onclick="switchPortalTab('home')" class="flex flex-col items-center justify-center py-1 text-eco-700 active:scale-95 transition-transform">
         <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/>
@@ -1524,6 +1603,13 @@
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"/>
         </svg>
         <span>AI Soi ảnh</span>
+      </button>
+
+      <button type="button" onclick="window.app.openFeedbackModal()" class="flex flex-col items-center justify-center py-1 hover:text-sky-700 active:scale-95 transition-transform">
+        <svg class="w-5 h-5 mb-0.5 text-sky-600" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z"/>
+        </svg>
+        <span>Góp ý</span>
       </button>
 
       <a href="phap-luat.html" class="flex flex-col items-center justify-center py-1 hover:text-eco-700 active:scale-95 transition-transform">

@@ -943,6 +943,201 @@ class EcoApp {
     if (modal) modal.classList.add('hidden');
   }
 
+  openFeedbackModal() {
+    const modal = document.getElementById('feedbackModal');
+    if (!modal) return;
+    modal.classList.remove('hidden');
+    document.body.classList.add('overflow-hidden');
+
+    const nameInput = document.getElementById('feedbackName');
+    const emailInput = document.getElementById('feedbackEmail');
+    if (nameInput && this.currentUser?.full_name) nameInput.value = this.currentUser.full_name;
+    if (emailInput && this.currentUser?.email) emailInput.value = this.currentUser.email;
+
+    const aiResult = document.getElementById('feedbackAiResult');
+    if (aiResult) aiResult.classList.add('hidden');
+
+    if (this.currentUser && ['Cán bộ', 'Quản lý'].includes(this.currentUser.role)) {
+      this.loadFeedbackInbox();
+    }
+
+    this.initializeFeedbackChat();
+  }
+
+  initializeFeedbackChat() {
+    const messages = document.getElementById('feedbackChatMessages');
+    if (!messages || messages.dataset.initialized === 'true') return;
+    messages.dataset.initialized = 'true';
+    messages.innerHTML = `
+      <div class="flex justify-start">
+        <div class="max-w-[88%] rounded-2xl rounded-tl-md bg-sky-50 border border-sky-100 px-3.5 py-3 text-xs leading-relaxed text-slate-700">
+          Xin chào! Bạn có thể hỏi tôi về thời tiết, môi trường, luật hoặc cách sử dụng website.
+        </div>
+      </div>`;
+  }
+
+  appendFeedbackChatMessage(role, content) {
+    const messages = document.getElementById('feedbackChatMessages');
+    if (!messages) return;
+    const wrapper = document.createElement('div');
+    wrapper.className = role === 'user' ? 'flex justify-end' : 'flex justify-start';
+    const bubble = document.createElement('div');
+    bubble.className = role === 'user'
+      ? 'max-w-[88%] whitespace-pre-wrap rounded-2xl rounded-tr-md bg-sky-600 px-3.5 py-3 text-xs leading-relaxed text-white'
+      : 'max-w-[88%] whitespace-pre-wrap rounded-2xl rounded-tl-md bg-sky-50 border border-sky-100 px-3.5 py-3 text-xs leading-relaxed text-slate-700';
+    bubble.textContent = content;
+    bubble.classList.add('feedback-chat-record');
+    bubble.dataset.role = role;
+    bubble.dataset.content = content;
+    wrapper.appendChild(bubble);
+    messages.appendChild(wrapper);
+    messages.scrollTop = messages.scrollHeight;
+  }
+
+  async handleFeedbackChatSubmit(event) {
+    event.preventDefault();
+    const input = document.getElementById('feedbackChatInput');
+    const message = input?.value.trim();
+    if (!message) return;
+
+    this.appendFeedbackChatMessage('user', message);
+    input.value = '';
+    input.disabled = true;
+
+    const messages = document.getElementById('feedbackChatMessages');
+    const typing = document.createElement('div');
+    typing.id = 'feedbackChatTyping';
+    typing.className = 'flex justify-start';
+    typing.innerHTML = '<div class="rounded-2xl rounded-tl-md bg-slate-100 px-4 py-3 text-xs text-slate-500">AI đang trả lời...</div>';
+    messages?.appendChild(typing);
+    if (messages) messages.scrollTop = messages.scrollHeight;
+
+    const history = Array.from(messages?.querySelectorAll('.feedback-chat-record') || [])
+      .slice(-10)
+      .map(item => ({ role: item.dataset.role, content: item.dataset.content }));
+
+    try {
+      const result = await window.apiService.chatWithAi(message, history);
+      document.getElementById('feedbackChatTyping')?.remove();
+      this.appendFeedbackChatMessage('assistant', result.message);
+    } catch (error) {
+      document.getElementById('feedbackChatTyping')?.remove();
+      this.appendFeedbackChatMessage('assistant', error.message || 'AI đang tạm thời không phản hồi.');
+    } finally {
+      input.disabled = false;
+      input.focus();
+    }
+  }
+
+  closeFeedbackModal() {
+    const modal = document.getElementById('feedbackModal');
+    if (modal) modal.classList.add('hidden');
+    document.body.classList.remove('overflow-hidden');
+  }
+
+  async handleFeedbackSubmit(event) {
+    event.preventDefault();
+    const subject = document.getElementById('feedbackSubject')?.value.trim();
+    const message = document.getElementById('feedbackMessage')?.value.trim();
+    if (!subject || !message || message.length < 10) {
+      this.showToast('Vui lòng nhập chủ đề và ít nhất 10 ký tự nội dung.', 'warning');
+      return;
+    }
+
+    const button = document.getElementById('feedbackSubmitButton');
+    if (button) {
+      button.disabled = true;
+      button.textContent = 'AI đang phân tích & lưu góp ý...';
+    }
+
+    try {
+      const result = await window.apiService.submitFeedback({
+        ho_ten: document.getElementById('feedbackName')?.value.trim(),
+        email: document.getElementById('feedbackEmail')?.value.trim(),
+        chu_de: subject,
+        noi_dung: message
+      });
+      this.showToast(result.message || 'Đã gửi góp ý.', 'success');
+      document.getElementById('feedbackForm')?.reset();
+
+      const aiResult = document.getElementById('feedbackAiResult');
+      if (result.ai && aiResult) {
+        document.getElementById('feedbackAiSummary').textContent =
+          `${result.ai.category || 'Góp ý'} • ${result.ai.severity || 'Tiêu chuẩn'}: ${result.ai.summary || 'Đã ghi nhận nội dung góp ý.'}`;
+        document.getElementById('feedbackAiReply').textContent =
+          result.ai.suggestedReply || 'Cảm ơn bạn đã gửi ý kiến. Chúng tôi sẽ xem xét và phản hồi sớm nhất có thể.';
+        aiResult.classList.remove('hidden');
+      }
+      if (this.currentUser && ['Cán bộ', 'Quản lý'].includes(this.currentUser.role)) {
+        await this.loadFeedbackInbox();
+      }
+    } catch (error) {
+      this.showToast(error.message || 'Không thể gửi góp ý.', 'error');
+    } finally {
+      if (button) {
+        button.disabled = false;
+        button.textContent = 'Gửi góp ý';
+      }
+    }
+  }
+
+  escapeFeedbackHtml(value) {
+    return String(value ?? '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#039;');
+  }
+
+  async loadFeedbackInbox() {
+    const panel = document.getElementById('feedbackInboxPanel');
+    const list = document.getElementById('feedbackInboxList');
+    if (!panel || !list) return;
+    panel.classList.remove('hidden');
+    list.innerHTML = '<div class="text-xs text-slate-500">Đang tải hòm thư...</div>';
+    try {
+      const items = await window.apiService.getFeedbackInbox();
+      if (!Array.isArray(items) || items.length === 0) {
+        list.innerHTML = '<div class="rounded-xl border border-slate-200 bg-slate-50 p-4 text-xs text-slate-500">Chưa có góp ý nào.</div>';
+        return;
+      }
+      list.innerHTML = items.map(item => `
+        <article class="rounded-xl border border-slate-200 bg-white p-3 space-y-2">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <h5 class="text-sm font-bold text-slate-900">${this.escapeFeedbackHtml(item.subject)}</h5>
+              <p class="mt-0.5 text-[11px] text-slate-500">${this.escapeFeedbackHtml(item.name || 'Người dùng ẩn danh')} • ${this.escapeFeedbackHtml(item.category || 'Chưa phân loại')}</p>
+            </div>
+            <span class="shrink-0 px-2 py-1 rounded-full ${item.status === 'Đã phản hồi' ? 'bg-emerald-100 text-emerald-700' : item.status === 'Mới' ? 'bg-amber-100 text-amber-700' : 'bg-slate-100 text-slate-600'} text-[10px] font-bold">${this.escapeFeedbackHtml(item.status)}</span>
+          </div>
+          <p class="text-xs text-slate-700 leading-relaxed">${this.escapeFeedbackHtml(item.message)}</p>
+          ${item.ai_summary ? `<p class="text-[11px] text-sky-700 bg-sky-50 rounded-lg p-2">✨ ${this.escapeFeedbackHtml(item.ai_summary)}</p>` : ''}
+          <div class="grid grid-cols-1 sm:grid-cols-[1fr_auto] gap-2">
+            <select id="feedbackStatus_${item.id}" class="w-full px-2 py-2 rounded-lg border border-slate-300 text-xs">
+              ${['Mới', 'Đang xem', 'Đã phản hồi', 'Đã lưu trữ'].map(status => `<option ${status === item.status ? 'selected' : ''}>${status}</option>`).join('')}
+            </select>
+            <button type="button" onclick="window.app.updateFeedbackStatus(${item.id})" class="px-3 py-2 rounded-lg bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold">Cập nhật</button>
+          </div>
+        </article>
+      `).join('');
+    } catch (error) {
+      list.innerHTML = `<div class="rounded-xl border border-rose-200 bg-rose-50 p-4 text-xs text-rose-700">${this.escapeFeedbackHtml(error.message)}</div>`;
+    }
+  }
+
+  async updateFeedbackStatus(id) {
+    const select = document.getElementById(`feedbackStatus_${id}`);
+    if (!select) return;
+    try {
+      await window.apiService.updateFeedbackStatus(id, select.value);
+      this.showToast('Đã cập nhật trạng thái góp ý.', 'success');
+      await this.loadFeedbackInbox();
+    } catch (error) {
+      this.showToast(error.message || 'Không thể cập nhật góp ý.', 'error');
+    }
+  }
+
   async handleCreateReportSubmit(e) {
     e.preventDefault();
 

@@ -10,6 +10,7 @@ const authRoutes = require('./routes/authRoutes');
 const aiRoutes = require('./routes/aiRoutes');
 const reportRoutes = require('./routes/reportRoutes');
 const newsRoutes = require('./routes/newsRoutes');
+const feedbackRoutes = require('./routes/feedbackRoutes');
 
 const app = express();
 app.use(cors());
@@ -62,6 +63,7 @@ app.use('/api/v1/news', newsRoutes);
 app.use('/api/v1/ai', aiRoutes);
 app.use('/api/v1/auth', authRoutes);
 app.use('/api/v1/reports', reportRoutes);
+app.use('/api/v1/feedback', feedbackRoutes);
 
 app.get('/', (req, res) => {
   res.json({ message: 'API Báo cáo Ô nhiễm Môi trường đang hoạt động!' });
