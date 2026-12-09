@@ -301,6 +301,9 @@
     const BACKEND_CANDIDATES = [
       savedBackendOrigin,
       window.ECO_BACKEND_ORIGIN,
+      window.location.hostname.endsWith('github.io')
+        ? 'https://surveys-cluster-queens-trembl.trycloudflare.com'
+        : null,
       window.location.hostname.endsWith('github.io') ? null : sameHostOrigin
     ].filter((value, index, all) => value && all.indexOf(value) === index);
 

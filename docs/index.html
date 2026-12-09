@@ -15,7 +15,7 @@
     window.ECO_BACKEND_ORIGIN = savedBackendOrigin
       || (!isGitHubPages
         ? `${backendProtocol}//${backendHost}:5000`
-        : '');
+        : 'https://surveys-cluster-queens-trembl.trycloudflare.com');
 
     // Dùng logo SVG có sẵn nếu backend không phục vụ được ảnh.
     window.handleLogoError = function (img) {
