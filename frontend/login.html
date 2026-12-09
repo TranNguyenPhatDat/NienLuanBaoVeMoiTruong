@@ -296,11 +296,31 @@
   </div>
 
   <script>
-    const BACKEND_ORIGIN = window.ECO_BACKEND_ORIGIN
-      || (window.location.hostname.endsWith('github.io')
-        ? 'https://colors-wiki-integral-download.trycloudflare.com'
-        : `${window.location.protocol === 'https:' ? 'https:' : 'http:'}//${window.location.hostname || 'localhost'}:5000`);
-    const BACKEND_API = `${BACKEND_ORIGIN}/api/v1`;
+    const savedBackendOrigin = localStorage.getItem('eco_backend_origin');
+    const sameHostOrigin = `${window.location.protocol === 'https:' ? 'https:' : 'http:'}//${window.location.hostname || 'localhost'}:5000`;
+    const BACKEND_CANDIDATES = [
+      savedBackendOrigin,
+      window.ECO_BACKEND_ORIGIN,
+      window.location.hostname.endsWith('github.io') ? null : sameHostOrigin
+    ].filter((value, index, all) => value && all.indexOf(value) === index);
+
+    let BACKEND_ORIGIN = BACKEND_CANDIDATES[0] || sameHostOrigin;
+    let BACKEND_API = `${BACKEND_ORIGIN}/api/v1`;
+
+    async function discoverBackendOrigin() {
+      for (const candidate of BACKEND_CANDIDATES) {
+        try {
+          const response = await fetch(`${candidate}/`, { signal: AbortSignal.timeout(3000) });
+          if (response.ok) {
+            BACKEND_ORIGIN = candidate;
+            BACKEND_API = `${candidate}/api/v1`;
+            localStorage.setItem('eco_backend_origin', candidate);
+            return candidate;
+          }
+        } catch (_) {}
+      }
+      return null;
+    }
 
     const LOGO_CANDIDATES = [
       './images/logonienluan.jpg',
@@ -377,6 +397,7 @@
         return;
       }
 
+      await discoverBackendOrigin();
       let res;
       try {
         res = await fetch(`${BACKEND_API}/auth/login`, {
@@ -386,7 +407,7 @@
         });
       } catch (error) {
         console.error('Không kết nối được máy chủ đăng nhập.', error);
-        showAlert('Không kết nối được máy chủ. Hãy kiểm tra backend và URL tunnel đang hoạt động.', 'error');
+        showAlert(`Không kết nối được máy chủ. Trên điện thoại, mở http://${window.location.hostname}:3000 và kiểm tra backend cổng 5000.`, 'error');
         return;
       }
 
@@ -418,6 +439,7 @@
       const phone = document.getElementById('regPhone').value.trim();
       const password = document.getElementById('regPassword').value;
 
+      await discoverBackendOrigin();
       let res;
       try {
         res = await fetch(`${BACKEND_API}/auth/register`, {
@@ -427,7 +449,7 @@
         });
       } catch (error) {
         console.error('Không kết nối được máy chủ đăng ký.', error);
-        showAlert('Không kết nối được máy chủ. Hãy kiểm tra backend và URL tunnel đang hoạt động.', 'error');
+        showAlert(`Không kết nối được máy chủ. Trên điện thoại, mở http://${window.location.hostname}:3000 và kiểm tra backend cổng 5000.`, 'error');
         return;
       }
 
