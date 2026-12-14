@@ -305,12 +305,18 @@ function startEditAdminArticle(articleId, event) {
 
   const titleInput = document.getElementById('adminNewsTitle');
   const sourceInput = document.getElementById('adminNewsSource');
+  const categoryInput = document.getElementById('adminNewsCategory');
   const linkInput = document.getElementById('adminNewsLink');
   const imageInput = document.getElementById('adminNewsImage');
   const summaryInput = document.getElementById('adminNewsSummary');
 
   if (titleInput) titleInput.value = target.title || '';
   if (sourceInput) sourceInput.value = target.source || 'Bản tin MT Xanh';
+  if (categoryInput) {
+    categoryInput.value = target.categoryKey
+      ? `${target.categoryKey}:${target.subcategoryKey || ''}`
+      : '';
+  }
   if (linkInput) linkInput.value = target.link || '#';
   if (imageInput) imageInput.value = target.image || './images/logonienluan.jpg';
   if (summaryInput) summaryInput.value = target.summary || '';
@@ -365,11 +371,17 @@ function handleAdminAddArticleSubmit(event) {
   event.preventDefault();
   const title = (document.getElementById('adminNewsTitle')?.value || '').trim();
   const source = (document.getElementById('adminNewsSource')?.value || 'Bản tin MT Xanh').trim();
+  const categoryValue = document.getElementById('adminNewsCategory')?.value || '';
+  const [categoryKey, subcategoryKey = ''] = categoryValue.split(':');
   const link = (document.getElementById('adminNewsLink')?.value || '#').trim();
   const image = (document.getElementById('adminNewsImage')?.value || './images/logonienluan.jpg').trim();
   const summary = (document.getElementById('adminNewsSummary')?.value || '').trim();
 
   if (!title) return;
+  if (!categoryKey) {
+    window.app?.showToast('Vui lòng chọn chuyên mục bài viết.', 'warning');
+    return;
+  }
 
   const list = getStoredAdminArticles();
   const wasEditing = Boolean(EDITING_ARTICLE_ID);
@@ -381,6 +393,8 @@ function handleAdminAddArticleSubmit(event) {
         ...list[idx],
         title,
         source,
+        categoryKey,
+        subcategoryKey,
         link: link || '#newsFeedSection',
         image: image || './images/logonienluan.jpg',
         summary,
@@ -393,6 +407,8 @@ function handleAdminAddArticleSubmit(event) {
       id: 'admin-news-' + Date.now(),
       title,
       source,
+      categoryKey,
+      subcategoryKey,
       link: link || '#newsFeedSection',
       image: image || './images/logonienluan.jpg',
       summary,
@@ -423,15 +439,28 @@ function handleAdminAddVideoSubmit(event) {
   const title = (document.getElementById('adminVideoTitle')?.value || '').trim();
   const channel = (document.getElementById('adminVideoChannel')?.value || 'Truyền Hình Đồng Tháp').trim();
   const duration = (document.getElementById('adminVideoDuration')?.value || 'Mới').trim();
+  const categoryValue = document.getElementById('adminVideoCategory')?.value || '';
+  const [categoryKey, subcategoryKey = ''] = categoryValue.split(':');
 
   if (!videoId) {
     alert('Link hoặc ID YouTube chưa hợp lệ. Hãy dán link dạng https://www.youtube.com/watch?v=... hoặc mã 11 ký tự.');
     return;
   }
   if (!title) return;
+  if (!categoryKey) {
+    window.app?.showToast('Vui lòng chọn chuyên mục video.', 'warning');
+    return;
+  }
 
   const list = getStoredAdminVideosOnly();
-  list.unshift({ id: videoId, title, channel, duration: duration || 'Mới' });
+  list.unshift({
+    id: videoId,
+    title,
+    channel,
+    duration: duration || 'Mới',
+    categoryKey,
+    subcategoryKey
+  });
   localStorage.setItem(STORAGE_KEYS.ADMIN_VIDEOS, JSON.stringify(list));
 
   document.getElementById('adminAddVideoForm')?.reset();

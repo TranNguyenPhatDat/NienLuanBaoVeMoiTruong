@@ -960,8 +960,35 @@ class EcoApp {
     if (this.currentUser && ['Cán bộ', 'Quản lý'].includes(this.currentUser.role)) {
       this.loadFeedbackInbox();
     }
+  }
 
+  openFeedbackChatPanel() {
+    const panel = document.getElementById('feedbackChatPanel');
+    const backdrop = document.getElementById('feedbackChatBackdrop');
+    const toggle = document.getElementById('feedbackChatToggle');
+    if (!panel || !backdrop || !toggle) return;
+
+    panel.classList.remove('hidden');
+    backdrop.classList.remove('hidden');
+    toggle.setAttribute('aria-expanded', 'true');
     this.initializeFeedbackChat();
+    document.getElementById('feedbackChatInput')?.focus();
+  }
+
+  closeFeedbackChatPanel() {
+    document.getElementById('feedbackChatPanel')?.classList.add('hidden');
+    document.getElementById('feedbackChatBackdrop')?.classList.add('hidden');
+    document.getElementById('feedbackChatToggle')?.setAttribute('aria-expanded', 'false');
+  }
+
+  toggleFeedbackChatPanel() {
+    const panel = document.getElementById('feedbackChatPanel');
+    if (!panel) return;
+    if (panel.classList.contains('hidden')) {
+      this.openFeedbackChatPanel();
+    } else {
+      this.closeFeedbackChatPanel();
+    }
   }
 
   initializeFeedbackChat() {
