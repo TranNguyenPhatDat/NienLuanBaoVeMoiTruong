@@ -3,9 +3,8 @@
 - Giao tiếp trực tiếp với Express Backend.
  */
 
-const BACKEND_ORIGIN = window.ECO_BACKEND_ORIGIN
-  || `http://${window.location.hostname || 'localhost'}:5000`;
-const API_BASE_URL = `${BACKEND_ORIGIN}/api/v1`;
+const BACKEND_ORIGIN = window.ECO_BACKEND_ORIGIN || '';
+const API_BASE_URL = BACKEND_ORIGIN ? `${BACKEND_ORIGIN}/api/v1` : '';
 window.API_CONFIG = window.API_CONFIG || { BASE_URL: API_BASE_URL };
 
 class ApiService {
@@ -42,6 +41,15 @@ class ApiService {
   }
 
   async checkHealth() {
+    if (!BACKEND_ORIGIN) {
+      this.backendAvailable = false;
+      this.hasCheckedHealth = true;
+      window.dispatchEvent(new CustomEvent('backend:status', {
+        detail: { available: false }
+      }));
+      return false;
+    }
+
     try {
       const controller = new AbortController();
       const timeoutId = setTimeout(() => controller.abort(), 2000);
@@ -59,6 +67,10 @@ class ApiService {
   }
 
   async request(endpoint, options = {}) {
+    if (!API_BASE_URL) {
+      throw new Error('Chưa cấu hình backend HTTPS. Hãy mở Đăng nhập và nhập địa chỉ backend.');
+    }
+
     const token = this.getToken();
     const headers = {
       'Content-Type': 'application/json',

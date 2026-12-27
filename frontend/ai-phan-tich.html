@@ -4,6 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>AI Phân Tích Ảnh Hiện Trường - MT Xanh & Cuộc Sống</title>
+  <script src="./js/backend-config.js"></script>
 
   <!-- Google Fonts: Be Vietnam Pro -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -267,14 +268,13 @@
   <canvas id="analysisCanvas" class="hidden"></canvas>
 
   <script>
-    const BACKEND_ORIGIN = window.ECO_BACKEND_ORIGIN
-      || (window.location.hostname.endsWith('github.io')
-        ? 'https://lisa-implementing-briefs-ear.trycloudflare.com'
-        : `${window.location.protocol === 'https:' ? 'https:' : 'http:'}//${window.location.hostname || 'localhost'}:5000`);
-    const AI_ANALYSIS_ENDPOINT = `${BACKEND_ORIGIN}/api/v1/ai/analyze-scene`;
+    const BACKEND_ORIGIN = window.ECO_BACKEND_ORIGIN || '';
+    const AI_ANALYSIS_ENDPOINT = BACKEND_ORIGIN
+      ? `${BACKEND_ORIGIN}/api/v1/ai/analyze-scene`
+      : '';
     const LOGO_CANDIDATES = [
       './images/logonienluan.jpg',
-      `${BACKEND_ORIGIN}/images/logonienluan.jpg`
+      ...(BACKEND_ORIGIN ? [`${BACKEND_ORIGIN}/images/logonienluan.jpg`] : [])
     ];
 
     let currentImageDataUrl = '';
@@ -353,6 +353,9 @@
     }
 
     async function analyzeWithOpenRouter(imgElement, location, extraNote) {
+      if (!AI_ANALYSIS_ENDPOINT) {
+        throw new Error('Chưa cấu hình backend. Hãy nhập địa chỉ máy chủ HTTPS tại trang Đăng nhập.');
+      }
       const base64Data = getCompressedBase64(imgElement);
       const prompt = [
         'Bạn là phóng viên & chuyên viên giám sát môi trường của Cổng thông tin "MT Xanh & Cuộc sống" tại TP. Cao Lãnh, Đồng Tháp.',

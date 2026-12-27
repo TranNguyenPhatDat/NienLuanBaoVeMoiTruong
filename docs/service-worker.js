@@ -1,4 +1,4 @@
-const CACHE_NAME = 'mt-xanh-pwa-v13';
+const CACHE_NAME = 'mt-xanh-pwa-v14';
 const STATIC_ASSETS = [
   './',
   './index.html',
@@ -14,6 +14,7 @@ const STATIC_ASSETS = [
   './images/app-icon-512.png',
   './js/data.js',
   './js/api.js',
+  './js/backend-config.js',
   './js/map.js',
   './js/chart.js',
   './js/app.js',

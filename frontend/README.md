@@ -75,5 +75,10 @@ Sau đó truy cập: `http://localhost:3000`
    ```
    Model mặc định là `openai/gpt-4o-mini`. Không dán khóa vào file frontend hoặc gửi khóa qua chat.
 2. Chạy frontend tại `http://localhost:3000` để dùng hệ thống hoàn chỉnh.
-   - Trên điện thoại cùng Wi-Fi, mở `http://<IP-máy-tính>:3000`; backend cần truy cập được tại cổng 5000.
+   - Trên điện thoại cùng Wi-Fi, mở `http://<IP-máy-tính>:3000`; ứng dụng tự gọi backend tại `http://<IP-máy-tính>:5000`. Cho phép Node.js qua tường lửa Windows và bật SQL Server.
+
+### Dùng trên GitHub Pages / Internet
+GitHub Pages chỉ phục vụ frontend, không chạy Node.js hoặc SQL Server. Muốn đăng nhập, gửi phản ánh, tải ảnh và dùng AI trên điện thoại qua GitHub Pages, cần triển khai backend và cơ sở dữ liệu lên các máy chủ truy cập công khai; backend phải có HTTPS. Không dùng `localhost`, cổng `3000` hoặc Cloudflare Quick Tunnel làm địa chỉ backend.
+
+Sau khi có URL HTTPS ổn định cho backend, đặt `deployedOrigin` trong `js/backend-config.js` thành URL gốc đó rồi triển khai lại frontend. Hoặc mở trang Đăng nhập trên từng thiết bị, nhập URL backend để lưu riêng trên thiết bị. Backend cần cho phép CORS từ domain GitHub Pages và kết nối được tới SQL Server.
 

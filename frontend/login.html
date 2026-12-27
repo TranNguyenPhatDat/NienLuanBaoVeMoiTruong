@@ -5,6 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Đăng Nhập & Đăng Ký - MT Xanh & Cuộc Sống</title>
 
+  <script src="./js/backend-config.js"></script>
+
   <!-- Google Fonts: Be Vietnam Pro -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -191,6 +193,17 @@
 
       <!-- Thông báo trạng thái -->
       <div id="authAlert" class="hidden mb-4 p-3 rounded-xl text-xs font-medium"></div>
+      <div id="backendSetup" class="hidden mb-4 p-3 rounded-xl border border-amber-200 bg-amber-50 text-xs text-amber-950">
+        <p id="backendSetupHelp" class="mb-2"></p>
+        <form onsubmit="saveBackendConfiguration(event)" class="space-y-2">
+          <label for="backendOriginInput" class="block font-semibold">Địa chỉ backend</label>
+          <input id="backendOriginInput" type="url" inputmode="url" autocomplete="url" placeholder="https://api.tenmien.com" class="w-full rounded-lg border border-amber-300 bg-white px-3 py-2 text-sm">
+          <div class="flex flex-wrap gap-2">
+            <button type="submit" class="rounded-lg bg-eco-700 px-3 py-2 font-semibold text-white">Lưu và tải lại</button>
+            <button type="button" onclick="resetBackendConfiguration()" class="rounded-lg border border-amber-300 px-3 py-2 font-semibold">Xóa cấu hình</button>
+          </div>
+        </form>
+      </div>
 
       <!-- ================= FORM ĐĂNG NHẬP ĐƠN GIẢN THEO GMAIL ================= -->
       <div id="loginSection">
@@ -296,33 +309,56 @@
   </div>
 
   <script>
-    const savedBackendOrigin = localStorage.getItem('eco_backend_origin');
-    const sameHostOrigin = `${window.location.protocol === 'https:' ? 'https:' : 'http:'}//${window.location.hostname || 'localhost'}:5000`;
-    const BACKEND_CANDIDATES = [
-      savedBackendOrigin,
-      window.ECO_BACKEND_ORIGIN,
-      window.location.hostname.endsWith('github.io')
-        ? 'https://surveys-cluster-queens-trembl.trycloudflare.com'
-        : null,
-      window.location.hostname.endsWith('github.io') ? null : sameHostOrigin
-    ].filter((value, index, all) => value && all.indexOf(value) === index);
-
-    let BACKEND_ORIGIN = BACKEND_CANDIDATES[0] || sameHostOrigin;
-    let BACKEND_API = `${BACKEND_ORIGIN}/api/v1`;
+    let BACKEND_ORIGIN = window.ECO_BACKEND_ORIGIN;
+    let BACKEND_API = BACKEND_ORIGIN ? `${BACKEND_ORIGIN}/api/v1` : '';
 
     async function discoverBackendOrigin() {
-      for (const candidate of BACKEND_CANDIDATES) {
-        try {
-          const response = await fetch(`${candidate}/`, { signal: AbortSignal.timeout(3000) });
-          if (response.ok) {
-            BACKEND_ORIGIN = candidate;
-            BACKEND_API = `${candidate}/api/v1`;
-            localStorage.setItem('eco_backend_origin', candidate);
-            return candidate;
-          }
-        } catch (_) {}
+      if (!BACKEND_ORIGIN) return null;
+      try {
+        const controller = new AbortController();
+        const timeoutId = setTimeout(() => controller.abort(), 5000);
+        const response = await fetch(`${BACKEND_ORIGIN}/`, { signal: controller.signal });
+        clearTimeout(timeoutId);
+        return response.ok ? BACKEND_ORIGIN : null;
+      } catch (error) {
+        console.warn('Không thể kiểm tra kết nối backend.', error);
+        return null;
       }
-      return null;
+    }
+
+    function showBackendSetup() {
+      const setup = document.getElementById('backendSetup');
+      const help = document.getElementById('backendSetupHelp');
+      const input = document.getElementById('backendOriginInput');
+      setup.classList.remove('hidden');
+      input.value = BACKEND_ORIGIN || '';
+      help.textContent = window.location.hostname.endsWith('.github.io')
+        ? 'GitHub Pages chỉ lưu giao diện, không chạy backend. Hãy triển khai backend lên máy chủ công khai có HTTPS rồi nhập URL gốc tại đây. Không dùng localhost hoặc cổng 3000.'
+        : window.location.protocol === 'https:'
+          ? 'Trang đang dùng HTTPS nên backend cũng phải có HTTPS. Nếu chỉ thử trong mạng Wi-Fi, hãy mở bản frontend cục bộ tại http://IP-máy-tính:3000.'
+          : 'Trên điện thoại cùng Wi-Fi, dùng http://IP-máy-tính:5000 và cho phép Node.js qua tường lửa.';
+    }
+
+    function saveBackendConfiguration(event) {
+      event.preventDefault();
+      try {
+        window.saveEcoBackendOrigin(document.getElementById('backendOriginInput').value.trim());
+        window.location.reload();
+      } catch (error) {
+        showAlert(error.message, 'error');
+      }
+    }
+
+    function resetBackendConfiguration() {
+      window.clearEcoBackendOrigin();
+      window.location.reload();
+    }
+
+    function showBackendConnectionError() {
+      showAlert(BACKEND_ORIGIN
+        ? `Không kết nối được backend tại ${BACKEND_ORIGIN}. Kiểm tra máy chủ đang chạy, HTTPS/CORS và địa chỉ API.`
+        : 'Chưa tìm thấy địa chỉ backend. Cấu hình máy chủ HTTPS để đăng nhập và gửi dữ liệu.', 'error');
+      showBackendSetup();
     }
 
     const LOGO_CANDIDATES = [
@@ -400,7 +436,10 @@
         return;
       }
 
-      await discoverBackendOrigin();
+      if (!await discoverBackendOrigin()) {
+        showBackendConnectionError();
+        return;
+      }
       let res;
       try {
         res = await fetch(`${BACKEND_API}/auth/login`, {
@@ -410,7 +449,7 @@
         });
       } catch (error) {
         console.error('Không kết nối được máy chủ đăng nhập.', error);
-        showAlert(`Không kết nối được máy chủ. Trên điện thoại, mở http://${window.location.hostname}:3000 và kiểm tra backend cổng 5000.`, 'error');
+        showBackendConnectionError();
         return;
       }
 
@@ -442,7 +481,10 @@
       const phone = document.getElementById('regPhone').value.trim();
       const password = document.getElementById('regPassword').value;
 
-      await discoverBackendOrigin();
+      if (!await discoverBackendOrigin()) {
+        showBackendConnectionError();
+        return;
+      }
       let res;
       try {
         res = await fetch(`${BACKEND_API}/auth/register`, {
@@ -452,7 +494,7 @@
         });
       } catch (error) {
         console.error('Không kết nối được máy chủ đăng ký.', error);
-        showAlert(`Không kết nối được máy chủ. Trên điện thoại, mở http://${window.location.hostname}:3000 và kiểm tra backend cổng 5000.`, 'error');
+        showBackendConnectionError();
         return;
       }
 
