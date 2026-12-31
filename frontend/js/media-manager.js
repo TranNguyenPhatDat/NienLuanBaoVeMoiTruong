@@ -738,7 +738,7 @@ function renderRealNewsGrid(keywordFilter = 'ALL', preloadedAll = null) {
           </div>
         </a>
         <div class="px-4 py-3 border-t border-slate-100 bg-slate-50/60 flex items-center justify-between text-[11px]">
-          <span class="text-slate-400">${article.isAdminAdded ? 'Cổng MT Xanh' : 'Nguồn báo chí'}</span>
+          <span class="text-slate-400">${article.isAdminAdded ? 'Hệ thống MT Xanh' : 'Nguồn báo chí'}</span>
           <div class="flex items-center gap-2">
             ${renderAdminArticleActions(article)}
             <a href="${article.link}" target="_blank" rel="noopener noreferrer" class="font-bold text-eco-700">Mở bài viết ↗</a>
