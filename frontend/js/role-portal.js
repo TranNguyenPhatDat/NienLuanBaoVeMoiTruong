@@ -110,7 +110,7 @@ function applyRolePermissionsUI() {
       badgeEl.className = 'px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wide bg-purple-100 text-purple-800 border border-purple-200 whitespace-nowrap';
     }
     if (subtitleEl) subtitleEl.textContent = 'Điều phối & Quản trị hệ thống MT Xanh';
-    if (topBannerText) topBannerText.textContent = 'Chế độ Quản lý (Admin) — Đăng tin/video mới, Sổ bộ phản ánh & Báo cáo thống kê';
+    if (topBannerText) topBannerText.textContent = 'Sản phẩm niên luận – dữ liệu mô phỏng • Chế độ Quản lý (Admin)';
     if (staffToggle) staffToggle.classList.remove('hidden');
     if (staffCard) staffCard.className = 'role-admin-banner staff-command-card rounded-2xl p-4 text-white shadow-md flex flex-col gap-3';
     if (staffTitle) staffTitle.textContent = 'Bảng điều hành Quản lý (Admin)';
@@ -129,7 +129,7 @@ function applyRolePermissionsUI() {
       badgeEl.className = 'px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wide bg-blue-100 text-blue-900 border border-blue-200 whitespace-nowrap';
     }
     if (subtitleEl) subtitleEl.textContent = 'Nghiệp vụ xác minh & xử lý hiện trường';
-    if (topBannerText) topBannerText.textContent = 'Chế độ Công an / Cán bộ — Xác minh hiện trường, lập biên bản & xử lý hồ sơ';
+    if (topBannerText) topBannerText.textContent = 'Sản phẩm niên luận – dữ liệu mô phỏng • Chế độ Cán bộ hiện trường';
     if (staffToggle) staffToggle.classList.remove('hidden');
     if (staffCard) staffCard.className = 'role-police-banner staff-command-card rounded-2xl p-4 text-white shadow-md flex flex-col gap-3';
     if (staffTitle) staffTitle.textContent = 'Bảng điều hành Công an / Cán bộ hiện trường';
@@ -148,7 +148,7 @@ function applyRolePermissionsUI() {
       badgeEl.className = 'px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wide bg-emerald-100 text-emerald-800 border border-emerald-200 whitespace-nowrap';
     }
     if (subtitleEl) subtitleEl.textContent = 'Giám sát Môi trường Đô thị & Cộng đồng TP. Cao Lãnh';
-    if (topBannerText) topBannerText.textContent = 'Cổng Thông Tin & Giám Sát Môi Trường Đô Thị TP. Cao Lãnh';
+    if (topBannerText) topBannerText.textContent = 'Sản phẩm niên luận – dữ liệu mô phỏng • Chế độ Người dân';
     setStaffCommandPanelOpen(false);
     if (staffBar) staffBar.classList.add('hidden');
     if (staffToggle) staffToggle.classList.add('hidden');

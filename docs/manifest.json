@@ -1,7 +1,7 @@
 {
   "name": "MT Xanh & Cuộc Sống - Cao Lãnh",
   "short_name": "MT Xanh",
-  "description": "Cổng giám sát, báo cáo và theo dõi xử lý ô nhiễm môi trường TP. Cao Lãnh, Đồng Tháp",
+  "description": "Sản phẩm niên luận – dữ liệu mô phỏng: Hệ thống giám sát, báo cáo và theo dõi xử lý ô nhiễm môi trường",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
